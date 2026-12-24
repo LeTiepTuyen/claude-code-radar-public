@@ -7,6 +7,7 @@
 - Chọn file theo câu hỏi: nhóm **Theo chủ đề** ở cuối trang này là đường nhanh nhất.
 - Lọc bằng chương trình: https://letieptuyen.github.io/claude-code-radar-public/index.json (loại, ngày, chủ đề, link).
 - Toàn bộ trong một file dài: https://letieptuyen.github.io/claude-code-radar-public/llms-full.txt
+- Một ghi chú có thể nằm ở nhiều chủ đề. Khi hai ghi chú nói về cùng một tin, dùng bản mới hơn.
 
 ---
 
