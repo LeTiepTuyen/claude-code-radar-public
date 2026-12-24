@@ -1,0 +1,271 @@
+{
+ "latest": "2026-12-24",
+ "language": "vi",
+ "notes": [
+  {
+   "title": "Tin ngày 2026-12-24",
+   "kind": "news",
+   "date": "2026-12-24",
+   "topics": [
+    "agent-sdk",
+    "headless-and-ci",
+    "models-and-releases",
+    "permissions-and-safety",
+    "subagents-and-orchestration"
+   ],
+   "about": "Tóm tắt suy nghĩ (thinking summaries) không còn stream trên Opus 5.6 và Sonnet 5.6; Advisor thử nghiệm trong Claude Code sẽ tắt mặc định từ tháng 1",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-24.md"
+  },
+  {
+   "title": "Tin ngày 2026-12-23",
+   "kind": "news",
+   "date": "2026-12-23",
+   "topics": [
+    "models-and-releases",
+    "permissions-and-safety",
+    "token-optimization"
+   ],
+   "about": "Claude Code 2.1.354: Opus 5.6 và Sonnet 5.6 thành model mặc định",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-23.md"
+  },
+  {
+   "title": "Tin ngày 2026-12-22",
+   "kind": "news",
+   "date": "2026-12-22",
+   "topics": [
+    "instructions-and-rules",
+    "models-and-releases",
+    "planning-and-delegation",
+    "prompt-engineering",
+    "token-optimization",
+    "verification-and-review"
+   ],
+   "about": "Anthropic ra mắt Claude Opus 5.6 và Sonnet 5.6; Claude Code 2.1.354: 5.6 thành mặc định, effort về lại medium",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-22.md"
+  },
+  {
+   "title": "Tin ngày 2026-12-20",
+   "kind": "news",
+   "date": "2026-12-20",
+   "topics": [
+    "agent-sdk",
+    "ai-assistants",
+    "desktop-app",
+    "mcp",
+    "models-and-releases",
+    "planning-and-delegation",
+    "skills",
+    "token-optimization",
+    "verification-and-review"
+   ],
+   "about": "Skills từ MCP server đã ra bản chính thức (GA); Gemini Helium: model nhẹ mới của Google, thay Gemini 4 Hydrogen; OpenAI GPT-Live-1.2 với video full-duplex",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-20.md"
+  },
+  {
+   "title": "Tin ngày 2026-12-18",
+   "kind": "news",
+   "date": "2026-12-18",
+   "topics": [],
+   "about": "Claude Code 2.1.352: sửa lỗi subagent nền, plan và plugin trên app desktop; MCP Tasks ra bản beta trên Claude Managed Agents",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-18.md"
+  },
+  {
+   "title": "Trends 2026-12-23",
+   "kind": "trends",
+   "date": "2026-12-23",
+   "topics": [
+    "agent-teams-and-workflows",
+    "harness-engineering",
+    "headless-and-ci",
+    "instructions-and-rules",
+    "mcp",
+    "models-and-releases",
+    "permissions-and-safety",
+    "plugins-and-distribution",
+    "prompt-engineering",
+    "subagents-and-orchestration",
+    "testing-and-qa",
+    "token-optimization",
+    "verification-and-review"
+   ],
+   "about": "Agentic testing; Agent supply chain attack; Loop engineering; Thin harness; Cross-model review; Agent teams; Model routing; Risk-tiered review",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/trends/2026-12-23.md"
+  },
+  {
+   "title": "Expert Picks tuần 2026-W51",
+   "kind": "library",
+   "date": "2026-W51",
+   "topics": [
+    "ai-engineering-trends",
+    "evals",
+    "harness-engineering",
+    "headless-and-ci",
+    "permissions-and-safety",
+    "planning-and-delegation",
+    "verification-and-review"
+   ],
+   "about": "Top 5 AI Software Development Trends of 2026; How Harbor Became the Standard for AI Agent Evals — Alex Shaw, Manifest; automatically verifying software via loops of agony; NeurIPS 2026 Keynote - Evals: The Rest of the Iceberg and Horizons to Explore; Fragments: December 15",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/library/2026-W51.md"
+  },
+  {
+   "title": "Điểm mới của Claude tháng này: widget, app desktop, Explore, theme và hơn nữa",
+   "kind": "video-lessons",
+   "date": "2026-12-19",
+   "topics": [
+    "ai-assistants",
+    "desktop-app"
+   ],
+   "about": "Everything new in Claude this month",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-12-19-KM40iaIkzPY.md"
+  },
+  {
+   "title": "Uber đưa agent vào cả công ty: context graph, ngân sách token, CI và bug",
+   "kind": "video-lessons",
+   "date": "2026-12-18",
+   "topics": [
+    "ai-engineering-trends",
+    "context-and-tokens",
+    "token-optimization"
+   ],
+   "about": "Running agents across Uber",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-12-18-H7RaHot-U7s.md"
+  },
+  {
+   "title": "Giao mục tiêu thay vì chỉ từng bước: chuyển Messages API từ Python sang Rust",
+   "kind": "video-lessons",
+   "date": "2026-12-16",
+   "topics": [
+    "agent-teams-and-workflows",
+    "planning-and-delegation",
+    "verification-and-review"
+   ],
+   "about": "Migrating the Messages API from Python to Rust",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-12-16-fTWF6Z_CdyA.md"
+  },
+  {
+   "title": "Claude Duet: agent chủ động nhắn bạn trước, và cách giao cho nó một mục tiêu",
+   "kind": "video-lessons",
+   "date": "2026-12-16",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "A day with Claude Duet",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-12-16-0vH2F5fSEbI.md"
+  },
+  {
+   "title": "Dùng Claude Code để tự cải thiện prompt theo điểm eval",
+   "kind": "video-lessons",
+   "date": "2026-12-15",
+   "topics": [
+    "evals",
+    "prompt-engineering"
+   ],
+   "about": "Hill climbing with Claude Code",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-12-15-rjI-Xieb9v8.md"
+  },
+  {
+   "title": "Mô phỏng trước, chỉnh bằng tham số: nghệ sĩ dùng Claude Code cho tác phẩm vải và quạt",
+   "kind": "video-lessons",
+   "date": "2026-12-15",
+   "topics": [
+    "ai-engineering-trends"
+   ],
+   "about": "Boris Acket: Instruments in Everything",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-12-15-Aq1eIkQQNfk.md"
+  },
+  {
+   "title": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6",
+   "kind": "videos",
+   "date": "2026-12-21",
+   "topics": [
+    "models-and-releases"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-21-hSEQpCT99fA.md"
+  },
+  {
+   "title": "Everything new in Claude this month",
+   "kind": "videos",
+   "date": "2026-12-19",
+   "topics": [
+    "ai-assistants",
+    "desktop-app"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-19-KM40iaIkzPY.md"
+  },
+  {
+   "title": "Running agents across Uber",
+   "kind": "videos",
+   "date": "2026-12-18",
+   "topics": [
+    "ai-engineering-trends",
+    "token-optimization"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-18-H7RaHot-U7s.md"
+  },
+  {
+   "title": "Migrating the Messages API from Python to Rust",
+   "kind": "videos",
+   "date": "2026-12-16",
+   "topics": [
+    "ai-engineering-trends",
+    "planning-and-delegation"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-16-fTWF6Z_CdyA.md"
+  },
+  {
+   "title": "A day with Claude Duet",
+   "kind": "videos",
+   "date": "2026-12-16",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-16-0vH2F5fSEbI.md"
+  },
+  {
+   "title": "Hill climbing with Claude Code",
+   "kind": "videos",
+   "date": "2026-12-15",
+   "topics": [
+    "evals",
+    "prompt-engineering"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-15-rjI-Xieb9v8.md"
+  },
+  {
+   "title": "Boris Acket: Instruments in Everything",
+   "kind": "videos",
+   "date": "2026-12-15",
+   "topics": [
+    "ai-engineering-trends"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-15-Aq1eIkQQNfk.md"
+  },
+  {
+   "title": "Introducing widgets on Android",
+   "kind": "videos",
+   "date": "2026-12-14",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-14-_T-8fcJO9K8.md"
+  },
+  {
+   "title": "Introducing widgets on iOS",
+   "kind": "videos",
+   "date": "2026-12-14",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-14-Vyf_xvsn4Os.md"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi" data-theme="paper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Radar</title>
+    <script>
+      // Apply the saved edition before first paint so there is no flash (see src/lib/theme.tsx).
+      try {
+        var edition = localStorage.getItem('radar:edition');
+        if (edition !== 'paper' && edition !== 'night') {
+          edition = localStorage.getItem('radar:theme') === 'dark' ? 'night' : 'paper';
+        }
+        document.documentElement.dataset.theme = edition;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'paper';
+      }
+    </script>
+    <script type="module" crossorigin src="./assets/index.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime.js">
+    <link rel="modulepreload" crossorigin href="./assets/react.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor.js">
+    <link rel="modulepreload" crossorigin href="./assets/content.js">
+    <link rel="stylesheet" crossorigin href="./assets/vendor.css">
+    <link rel="stylesheet" crossorigin href="./assets/index.css">
+    <meta name="description" content="Ghi chú tiếng Việt về Claude Code và agentic AI: tin tức, xu hướng, bài hay của chuyên gia, bài học từ video và thuật ngữ.">
+    <link rel="alternate" type="text/plain" href="./llms.txt" title="Mục lục cho AI">
+    <style>.js #static-index{display:none}#static-index{max-width:44rem;margin:0 auto;padding:2rem 1.25rem}#static-index a{text-decoration:underline}#static-index h1,#static-index h2{font-weight:600;font-size:1.4rem;margin:1.5rem 0 .5rem}#static-index li{margin:.5rem 0}</style>
+    <script>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <div id="root"><div id="static-index"><h1>Radar</h1><p>Ghi chú tiếng Việt về Claude Code và agentic AI, có link nguồn. Mỗi link dưới đây là một file Markdown.</p><p>Cho AI: <a href="./llms.txt">llms.txt</a> (mục lục), <a href="./llms-full.txt">llms-full.txt</a> (toàn bộ), <a href="./index.json">index.json</a> (dữ liệu).</p><h2>Tin tức theo ngày</h2><ul><li><a href="./md/news/2026-12-24.md">Tin ngày 2026-12-24</a>: Tóm tắt suy nghĩ (thinking summaries) không còn stream trên Opus 5.6 và Sonnet 5.6; Advisor thử nghiệm trong Claude Code sẽ tắt mặc định từ tháng 1</li><li><a href="./md/news/2026-12-23.md">Tin ngày 2026-12-23</a>: Claude Code 2.1.354: Opus 5.6 và Sonnet 5.6 thành model mặc định</li><li><a href="./md/news/2026-12-22.md">Tin ngày 2026-12-22</a>: Anthropic ra mắt Claude Opus 5.6 và Sonnet 5.6; Claude Code 2.1.354: 5.6 thành mặc định, effort về lại medium</li><li><a href="./md/news/2026-12-20.md">Tin ngày 2026-12-20</a>: Skills từ MCP server đã ra bản chính thức (GA); Gemini Helium: model nhẹ mới của Google, thay Gemini 4 Hydrogen; OpenAI GPT-Live-1.2 với video full-duplex</li><li><a href="./md/news/2026-12-18.md">Tin ngày 2026-12-18</a>: Claude Code 2.1.352: sửa lỗi subagent nền, plan và plugin trên app desktop; MCP Tasks ra bản beta trên Claude Managed Agents</li></ul><h2>Trends: xu hướng agentic AI</h2><ul><li><a href="./md/trends/2026-12-23.md">Trends 2026-12-23</a>: Agentic testing; Agent supply chain attack; Loop engineering; Thin harness; Cross-model review; Agent teams; Model routing; Risk-tiered review</li></ul><h2>Expert Picks: bài hay trong tuần</h2><ul><li><a href="./md/library/2026-W51.md">Expert Picks tuần 2026-W51</a>: Top 5 AI Software Development Trends of 2026; How Harbor Became the Standard for AI Agent Evals — Alex Shaw, Manifest; automatically verifying software via loops of agony; NeurIPS 2026 Keynote - Evals: The Rest of the Iceberg and Horizons to Explore; Fragments: December 15</li></ul><h2>Bài học từ video của Claude</h2><ul><li><a href="./md/video-lessons/2026-12-19-KM40iaIkzPY.md">Điểm mới của Claude tháng này: widget, app desktop, Explore, theme và hơn nữa</a>: Everything new in Claude this month</li><li><a href="./md/video-lessons/2026-12-18-H7RaHot-U7s.md">Uber đưa agent vào cả công ty: context graph, ngân sách token, CI và bug</a>: Running agents across Uber</li><li><a href="./md/video-lessons/2026-12-16-fTWF6Z_CdyA.md">Giao mục tiêu thay vì chỉ từng bước: chuyển Messages API từ Python sang Rust</a>: Migrating the Messages API from Python to Rust</li><li><a href="./md/video-lessons/2026-12-16-0vH2F5fSEbI.md">Claude Duet: agent chủ động nhắn bạn trước, và cách giao cho nó một mục tiêu</a>: A day with Claude Duet</li><li><a href="./md/video-lessons/2026-12-15-rjI-Xieb9v8.md">Dùng Claude Code để tự cải thiện prompt theo điểm eval</a>: Hill climbing with Claude Code</li><li><a href="./md/video-lessons/2026-12-15-Aq1eIkQQNfk.md">Mô phỏng trước, chỉnh bằng tham số: nghệ sĩ dùng Claude Code cho tác phẩm vải và quạt</a>: Boris Acket: Instruments in Everything</li></ul><h2>Tóm tắt video của Claude</h2><ul><li><a href="./md/videos/2026-12-21-hSEQpCT99fA.md">Introducing Claude Opus 5.6 and Claude Sonnet 5.6</a></li><li><a href="./md/videos/2026-12-19-KM40iaIkzPY.md">Everything new in Claude this month</a></li><li><a href="./md/videos/2026-12-18-H7RaHot-U7s.md">Running agents across Uber</a></li><li><a href="./md/videos/2026-12-16-fTWF6Z_CdyA.md">Migrating the Messages API from Python to Rust</a></li><li><a href="./md/videos/2026-12-16-0vH2F5fSEbI.md">A day with Claude Duet</a></li><li><a href="./md/videos/2026-12-15-rjI-Xieb9v8.md">Hill climbing with Claude Code</a></li><li><a href="./md/videos/2026-12-15-Aq1eIkQQNfk.md">Boris Acket: Instruments in Everything</a></li><li><a href="./md/videos/2026-12-14-_T-8fcJO9K8.md">Introducing widgets on Android</a></li><li><a href="./md/videos/2026-12-14-Vyf_xvsn4Os.md">Introducing widgets on iOS</a></li></ul><p><a href="./md/glossary.md">Thuật ngữ Anh - Việt</a></p></div></div>
+  </body>
+</html>
