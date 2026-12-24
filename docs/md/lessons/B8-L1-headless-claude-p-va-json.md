@@ -77,6 +77,8 @@ flowchart TD
 
 Đây là đánh đổi phải chọn. Không `--bare`: script thấy đúng CLAUDE.md, hook, và `/skill-name` trong prompt chạy được skill ([headless](https://code.claude.com/docs/en/headless), kiểm 22/12/2026), nhưng kết quả phụ thuộc máy và hook của repo lạ chạy được. Có `--bare`: tái lập được, nhưng mất guard và phải trả qua API.
 
+Đường ở giữa là `--setting-sources user`: chạy thử với bản 2.1.355 ngày 25/12/2026, hook trong `.claude/settings.json` và server trong `.mcp.json` của dự án đều không khởi động. Lần thử dừng trước khi gọi model, nên chưa rõ cờ này có bỏ CLAUDE.md hay không. [B8-L3](B8-L3-claude-trong-ci.md) dùng nó trong CI.
+
 ## Kỹ thuật
 
 **1. Gate ba điều kiện.** **Gate** (cổng kiểm tra bằng code) nhìn exit code, `is_error` và `structured_output`, mỗi cái bắt một loại hỏng. Câu "chỉ trả JSON" trong prompt chỉ là chữ, không phải **deterministic control** (kiểm soát bằng code, luôn chạy).

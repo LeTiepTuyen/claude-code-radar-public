@@ -589,7 +589,13 @@
    "title": "Tin ngày 2026-12-18",
    "kind": "news",
    "date": "2026-12-18",
-   "topics": [],
+   "topics": [
+    "agent-sdk",
+    "desktop-app",
+    "mcp",
+    "plugins-and-distribution",
+    "subagents-and-orchestration"
+   ],
    "about": "Claude Code 2.1.352: sửa lỗi subagent nền, plan và plugin trên app desktop; MCP Tasks ra bản beta trên Claude Managed Agents",
    "url": "https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-18.md"
   },
