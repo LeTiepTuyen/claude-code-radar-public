@@ -1,9 +1,10 @@
 # Radar
 
-Ghi chú tiếng Việt về Claude Code và agentic AI, có link nguồn cho từng mục: tin tức, xu hướng, bài hay của chuyên gia, bài học từ video của Claude và thuật ngữ.
+Ghi chú tiếng Việt về Claude Code và agentic AI, có link nguồn cho từng mục: bài học về skill, hook, subagent, MCP, CI và đội agent, tin tức, xu hướng, bài hay của chuyên gia, bài học từ video của Claude và thuật ngữ.
 
 - **Đọc trên web:** https://letieptuyen.github.io/claude-code-radar-public/
 - **Cho AI đọc:** https://letieptuyen.github.io/claude-code-radar-public/llms.txt
+- **Đối chiếu một dự án đã có harness:** https://letieptuyen.github.io/claude-code-radar-public/md/harness-check.md
 - **Toàn bộ trong một file:** https://letieptuyen.github.io/claude-code-radar-public/llms-full.txt
 - **Dữ liệu để lọc theo loại, ngày, chủ đề:** https://letieptuyen.github.io/claude-code-radar-public/index.json
 
@@ -19,7 +20,10 @@ claude plugin marketplace add LeTiepTuyen/claude-code-radar-public
 claude plugin install radar@claude-code-radar
 ```
 
-Mở phiên mới rồi hỏi, ví dụ: "Dùng Radar, tuần này Claude Code có gì mới đáng áp dụng cho dự án này?"
+Mở phiên mới rồi hỏi, ví dụ:
+
+- "Dùng Radar, đối chiếu harness của dự án này và đề xuất tối đa năm việc nên làm. Chưa sửa gì."
+- "Dùng Radar, tuần này Claude Code có gì mới đáng áp dụng cho dự án này?"
 
 Lấy bản mới nhất:
 
@@ -39,7 +43,9 @@ Plugin chỉ có một skill và các file Markdown. Nó không có hook, script
 
 Dán câu này vào Claude Code:
 
-> Đọc https://letieptuyen.github.io/claude-code-radar-public/llms.txt, chọn những ghi chú hợp với dự án này, rồi đề xuất tối đa ba điều nên áp dụng, kèm link nguồn. Chưa sửa gì.
+> Đọc https://letieptuyen.github.io/claude-code-radar-public/md/harness-check.md, đối chiếu với CLAUDE.md, skill, agent, hook và settings của dự án này, mở những bài học liên quan, rồi báo ba nhóm: đã có, nên thêm (tối đa năm việc, kèm link nguồn), không cần. Chưa sửa gì.
+
+Mục lục đầy đủ, gồm cả tin mới: https://letieptuyen.github.io/claude-code-radar-public/llms.txt
 
 ## Lưu ý
 

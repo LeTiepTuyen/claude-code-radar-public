@@ -1,6 +1,6 @@
 ---
 name: radar
-description: Look up recent Claude Code, Claude, ChatGPT and Gemini news, agentic AI trends, expert articles, video lessons and an English-Vietnamese glossary. Use when the user asks what is new in Claude Code or agentic AI, wants current techniques for skills, hooks, subagents, MCP, verification, context or cost to apply in this project, or mentions Radar.
+description: Compare this project's Claude Code harness (CLAUDE.md, skills, agents, hooks, MCP, plugins, CI) with sourced lessons, and look up recent Claude Code, Claude, ChatGPT and Gemini news, agentic AI trends and expert articles. Use when the user wants to review or improve the harness, asks for techniques for skills, hooks, subagents, verification, context or cost, asks what is new in Claude Code or agentic AI, or mentions Radar.
 allowed-tools: Read, Grep, Glob
 ---
 
@@ -15,11 +15,24 @@ Notes in Vietnamese, each with links to its sources. They sit in `reference/`, n
 
 | Folder | Holds |
 |---|---|
+| `reference/harness-check.md` | The questions of every lesson, for looking at a project; `reference/harness-check/<module>.md` says where to look and what good is |
+| `reference/lessons/` | Lessons on instructions, planning, skills, MCP, plugins, hooks, multi-agent work, memory, CI and agent teams |
 | `reference/news/` | Daily news on Claude Code, Claude, ChatGPT and Gemini |
 | `reference/trends/` | What is rising in agentic AI, what is doubtful, what to do about it |
 | `reference/library/` | Weekly digest of expert articles |
 | `reference/video-lessons/`, `reference/videos/` | Lessons and short notes from the official Claude channel |
 | `reference/glossary.md` | Terms, English to Vietnamese |
+
+## Compare with this project
+
+For "review our harness", "what can we adopt" and similar:
+
+1. Read what the project has before any lesson: CLAUDE.md and rules, `.claude/` (skills, agents, hooks, settings), `.mcp.json`, plugins, CI. Note what each part is for. Never open a file that may hold secrets.
+2. Read `reference/harness-check.md`, then the `reference/harness-check/` pages of the parts this project has, and answer from the files, with `file:line` as evidence. Skip what does not apply.
+3. Open only the lessons behind the gaps, usually three to six, and check the official link of anything you will propose. Without web access, say that the link was not opened and give the date of the note.
+4. Report three groups: **already there**, **worth adding** (at most five, best first: what is missing, the evidence, the smallest change, how to verify it, lesson and source), and **not needed here**, with the reason.
+
+A different approach that works is not a gap: name a concrete failure or cost before you suggest replacing it. Change nothing until the user picks an item.
 
 ## Use
 
