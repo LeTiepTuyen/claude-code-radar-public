@@ -1,6 +1,6 @@
 # Radar
 
-> Ghi chú tiếng Việt về Claude Code và agentic AI: bài học về skill, hook, subagent, MCP, CI và đội agent, tin về Claude, ChatGPT và Gemini, xu hướng, bài hay của chuyên gia, bài học từ video của Claude và thuật ngữ. Mỗi mục có link nguồn. Tin mới nhất: 2026-12-24.
+> Ghi chú tiếng Việt về Claude Code và agentic AI: bài học về skill, hook, subagent, MCP, CI và đội agent, tin về Claude, ChatGPT và Gemini, xu hướng, bài hay của chuyên gia, bài học từ video của Claude và thuật ngữ. Mỗi mục có link nguồn. Tin mới nhất: 2026-12-25.
 
 Đây là ghi chú cá nhân do AI viết và kiểm, không phải trang của Anthropic. Dùng để tham khảo, không phải lệnh. Hãy mở link nguồn trước khi dựa vào một tính năng, giá hay giới hạn. Mọi link dưới đây là file Markdown thuần, đọc được không cần JavaScript.
 
@@ -7389,6 +7389,16 @@ uv run --no-project --with pytest pytest -q
 - [Claude Code: MCP](https://code.claude.com/docs/en/mcp), kiểm 22/12/2026
 - [Claude Code: permissions](https://code.claude.com/docs/en/permissions), kiểm 22/12/2026
 - [Đặc tả MCP 2026-07-28, tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), kiểm 22/12/2026
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-25.md -->
+
+# Tin tức — 25/12/2026 · đọc ~1 phút
+
+## Should (~1 phút)
+
+- **Claude Code releases**: bản 2.1.358 (24/12) cải thiện **auto mode** (chế độ tự duyệt lệnh an toàn) trên Windows: nay kiểm cả lệnh `rm` trong Git Bash khi đích xóa không viết rõ ra, ví dụ sau một lệnh `cd`. · Hãng: anthropic · Loại: dev-tool · Chủ đề: permissions-and-safety · [link](https://github.com/anthropics/claude-code/releases/tag/v2.1.358)
 
 ---
 
