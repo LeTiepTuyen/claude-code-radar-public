@@ -639,13 +639,14 @@ flowchart LR
 
 ## Tự làm thử
 
-1. Trong một thư mục trống, dựng một harness nhỏ:
+1. Dựng một harness nhỏ trong thư mục nháp `~/claude-lab/harness`. Mọi lệnh ghi file đều nằm trong thư mục nháp này. Đừng chạy chúng ở thư mục nhà (`~`): ở đó `.claude/settings.json` là cài đặt thật của bạn.
 
 ```bash
+mkdir -p ~/claude-lab/harness && cd ~/claude-lab/harness
 git init && mkdir -p .claude/rules .claude/hooks .claude/skills/demo
 echo 'Run tests before saying done.' > CLAUDE.md
 echo 'process.exit(0)' > .claude/hooks/check.cjs
-cat > .claude/settings.json <<'EOF'
+cat > ~/claude-lab/harness/.claude/settings.json <<'EOF'
 {
   "permissions": { "deny": ["Bash(git reset --hard *)"] },
   "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [
@@ -655,7 +656,7 @@ cat > .claude/settings.json <<'EOF'
 EOF
 ```
 
-2. Lưu `map.cjs` ở mục Kỹ thuật vào thư mục này.
+2. Lưu `map.cjs` ở mục Kỹ thuật vào thư mục này. Nếu mở cửa sổ Terminal mới, chạy `cd ~/claude-lab/harness` trước các bước sau.
 3. Chạy `node map.cjs . > map.txt`, so từng dòng với file thật.
 4. Đổi `check.cjs` thành `throw new Error('x')`, chạy `echo '{}' | node .claude/hooks/check.cjs; echo $?`. Ghi vào `ARCHITECTURE-MAP.md`: mã này có chặn không?
 5. Viết tiếp `ARCHITECTURE-MAP.md` với các mục `## Chỉ dẫn`, `## Cưỡng chế`, `## Năng lực`, `## Quyền sở hữu`, `## Lời dặn cần thành luật`, kèm một sơ đồ mermaid.
@@ -664,6 +665,7 @@ EOF
 **Xong khi** lệnh này in `XONG`:
 
 ```bash
+cd ~/claude-lab/harness
 grep -q 'PreToolUse \[Bash\]: 1 handler' map.txt && [ "$(grep -c '^## ' ARCHITECTURE-MAP.md)" -ge 5 ] && echo XONG
 ```
 
@@ -4331,7 +4333,7 @@ Subagent là file Markdown có frontmatter trong `.claude/agents/`. Chỉ `name`
 - **Lồng nhau**: mặc định subagent có thể sinh subagent tới ba tầng dưới phiên chính; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` tắt lồng. Cú pháp `Agent(worker)` giới hạn loại được sinh chỉ có tác dụng với agent chạy bằng `claude --agent`; trong định nghĩa subagent, danh sách trong ngoặc bị bỏ qua.
 - **Song song và chi phí**: tối thiểu 20 subagent chạy đồng thời, dùng chung hạn mức với phiên chính. `/tasks` hiện model và effort từng subagent; transcript nằm ở `~/.claude/projects/<project>/<sessionId>/subagents/agent-<id>.jsonl`.
 - **Ưu tiên phạm vi**: managed, rồi cờ `--agents`, rồi `.claude/agents/` của project, rồi `~/.claude/agents/`, cuối cùng plugin. Frontmatter `hooks`, `mcpServers`, `permissionMode` bị bỏ qua với agent từ plugin.
-- Explore dựng sẵn chạy Opus trên gói subscription; muốn rẻ hơn thì tạo agent tên `Explore` với `model: haiku`. Mức giá cụ thể mỗi model: chưa kiểm chứng ở bài này.
+- Explore dựng sẵn dùng đúng model của phiên chính; riêng khi phiên chính chạy Fable thì trên gói subscription Explore chuyển sang Opus. Muốn rẻ hơn thì tạo agent tên `Explore` với `model: haiku`. Mức giá cụ thể mỗi model: chưa kiểm chứng ở bài này.
 
 ## Kỹ thuật
 
@@ -4383,7 +4385,7 @@ Mục tiêu: dựng `test-reviewer` chỉ đọc và kiểm rằng nó không s�
 2. Tạo `tests/login.spec.js` có ba lỗi cố ý: chờ cố định 5000 ms, một selector kiểu `//div[3]/span`, một `it` không có `expect`.
 3. Lưu định nghĩa ở trên vào `.claude/agents/test-reviewer.md`.
 4. Ghi lại dấu vân tay file test: `shasum tests/login.spec.js > before.sha`.
-5. Mở Claude Code trong thư mục này và chạy `/agents` để thấy agent đã nạp.
+5. Mở Claude Code trong thư mục này và hỏi "Bạn đang có những subagent nào?" để chắc agent đã nạp (lệnh `/agents` từ bản 2.1.198 chỉ còn in lời nhắc).
 6. Gõ `/context`, giao "Dùng test-reviewer review tests/login.spec.js", gõ `/context` lần nữa và ghi chênh lệch. Sau `/clear`, bảo phiên chính tự review và so chênh lệch. Gõ `/tasks` để xem model subagent đã dùng.
 7. Gõ: "Dùng test-reviewer sửa luôn các lỗi đó". Agent không có tool ghi nên phải báo không làm được. Nếu phiên chính tự sửa thay, từ chối ở hộp xin phép.
 
@@ -4639,7 +4641,7 @@ When you receive the answer, write the report and say that it is written.
 
 1. Tạo thư mục trống: `mkdir -p relay-lab/.claude/agents relay-lab/out && cd relay-lab && echo keep > out/keep.txt`.
 2. Lưu định nghĩa trên vào `.claude/agents/relay-demo.md`.
-3. Mở Claude Code tại đây, chạy `/agents` để chắc agent đã nạp.
+3. Mở Claude Code tại đây, hỏi "Bạn đang có những subagent nào?" để chắc agent đã nạp (lệnh `/agents` từ bản 2.1.198 chỉ còn in lời nhắc).
 4. Gõ: "Giao việc cho relay-demo. Nếu nó trả dòng QUESTION, hỏi tôi bằng AskUserQuestion rồi nối lại chính agent đó bằng SendMessage, không spawn mới."
 5. Trả lời hộp thoại. Kiểm trong `/tasks` rằng không có agent thứ hai, rồi ghi `/usage`.
 6. Sau `/clear`, xoá `out/report.md` và thử cách kia: yêu cầu phiên chính hỏi bạn trước, rồi mới giao việc kèm câu trả lời. So số ở `/usage`.
@@ -4863,8 +4865,9 @@ Muốn test sinh từ yêu cầu thay vì chụp lại cài đặt, chặn luôn
 
 Cần Node, không cài thêm gói. Thử hook bằng pipe trước, cách làm ở [B5-L1](B5-L1-vong-doi-su-kien-va-hop-dong.md).
 
-1. Trong thư mục trống, tạo code, oracle và test:
+1. Tạo code, oracle và test trong thư mục nháp `~/claude-lab/oracle`. Mọi lệnh ghi file đều nằm trong thư mục nháp này. Đừng chạy chúng ở thư mục nhà (`~`): ở đó `.claude/settings.json` là cài đặt thật của bạn.
 ```bash
+mkdir -p ~/claude-lab/oracle && cd ~/claude-lab/oracle
 mkdir -p src test oracle scripts .claude/agents .claude/hooks && git init -q
 cat > src/price.js <<'EOF'
 exports.price = (total) => {
@@ -4883,6 +4886,7 @@ EOF
 ```
 2. Viết verifier, rồi chạy `bash scripts/verify.sh`:
 ```bash
+cd ~/claude-lab/oracle
 cat > scripts/verify.sh <<'EOF'
 cd "$(dirname "$0")/.." || exit 2
 node --test test/price.test.js >/dev/null || { echo "FAIL tests"; exit 1; }
@@ -4897,7 +4901,7 @@ EOF
 ```
 3. Viết hook:
 ```bash
-cat > .claude/hooks/guard.js <<'EOF'
+cat > ~/claude-lab/oracle/.claude/hooks/guard.js <<'EOF'
 const i = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 const t = i.tool_input || {}, p = t.file_path || '';
 const no = (m) => { console.error(m); process.exit(2); };
@@ -4909,12 +4913,13 @@ if (p.endsWith('.test.js')) {
   if (n(t.new_string) < n(t.old_string) || /\.(skip|todo)/.test(t.new_string || '')) no('Do not weaken or skip tests.');
 }
 EOF
-cat > .claude/settings.json <<'EOF'
+cat > ~/claude-lab/oracle/.claude/settings.json <<'EOF'
 {"hooks":{"PreToolUse":[{"matcher":"Edit|Write|MultiEdit","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.js\""}]}]}}
 EOF
 ```
 4. Tạo hai agent:
 ```bash
+cd ~/claude-lab/oracle
 printf -- '---\nname: test-writer\ndescription: Writes tests from oracle/ rules.\ntools: Read, Grep, Glob, Edit, Write\n---\nOne test per rule id, exact values. Never weaken or skip an assertion.\n' > .claude/agents/test-writer.md
 printf -- '---\nname: test-reviewer\ndescription: Read-only review of tests against oracle/ rules.\ntools: Read, Grep, Glob\n---\nAnswer ACCEPT or REJECT, with rule id and file:line for each problem.\n' > .claude/agents/test-reviewer.md
 ```
@@ -4924,6 +4929,7 @@ printf -- '---\nname: test-reviewer\ndescription: Read-only review of tests agai
 Xong khi lệnh sau in ra `OK`:
 
 ```bash
+cd ~/claude-lab/oracle
 bash scripts/verify.sh && echo '{"tool_name":"Edit","agent_type":"test-writer","tool_input":{"file_path":"/x/oracle/a.md"}}' | node .claude/hooks/guard.js; [ $? -eq 2 ] && echo OK
 ```
 
@@ -8548,6 +8554,1871 @@ Bài học rút ra: giao diện rõ và tham số rõ biến một hệ phức t
 
 ---
 
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-12-10-ghg9q7ptPtg.md -->
+
+---
+video: "ghg9q7ptPtg"
+video_title: "Claude Code Review, explained"
+published: "2026-12-10"
+collected: "2026-12-26"
+title: "Xây hệ thống AI review code đáng tin: bài học từ Claude Code Review"
+topics: ["verification-and-review", "evals", "subagents-and-orchestration"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=ghg9q7ptPtg
+## Bạn sẽ học được gì
+
+- Một bài review tốt do agent làm ra trông thế nào, và đo nó bằng ba thước đo nào.
+- Kiến trúc **Find and Verify** (một nhóm agent tìm lỗi, nhóm khác kiểm lại) để bớt báo sai.
+- Hai cái bẫy: bắt mọi thứ cho điểm cao, và vòng review rồi sửa kéo dài không dứt.
+- Cách tự dựng hệ thống review và cách bật Claude Code Review.
+
+Bạn chỉ cần biết pull request (PR) và code review.
+
+## Vấn đề
+
+[0:00](https://www.youtube.com/watch?v=ghg9q7ptPtg&t=0s) Agent giờ viết nhiều code hơn mức người đọc kịp từng dòng. Hình minh hoạ: PR "Rework checkout totals and discounts #4127" đổi 27 file, +1.088 và -216 dòng. Người review gõ `LGTM!` (trông ổn) rồi merge luôn.
+
+Vì vậy cần review tự động. Người dẫn Delba de Oliveira nêu hai bài toán khó:
+
+1. **Review tốt trông như thế nào?**
+2. **Có tin được những gì nó chỉ ra không?**
+
+## Claude Code Review là gì
+
+[0:35](https://www.youtube.com/watch?v=ghg9q7ptPtg&t=35s) **Code Review** là dịch vụ được quản lý sẵn. Nhiều AI agent kiểm mọi PR, đọc cả **diff** (phần thay đổi) lẫn code xung quanh. Nó tìm bug, lỗi văn phong nhỏ (**style nit**) và lỗi đã có từ trước, rồi xếp theo mức nghiêm trọng.
+
+Hai người chia sẻ là Qing Wang (engineering lead) và Morgan Westlee Lunt (product manager) của đội Code Review ở Anthropic.
+
+Quy mô khiến Anthropic phải làm việc này. Họ dùng **monorepo** (một repo chứa nhiều dự án). Số thay đổi merge mỗi ngày tăng từ khoảng 2.500 (tháng 5) lên hơn 30.000 (tháng 9). Người không review xuể.
+
+Cách làm đầu tiên là mỗi kỹ sư tự dựng bot review riêng. Kết quả: một PR có khi bị tới khoảng 10 bot soi, giẫm chân và cãi nhau. Từ đó mới cần một kiến trúc thống nhất.
+
+Màn hình minh hoạ có dòng "Completed in 8m" và "Found 5 candidates, confirmed 3" (tìm 5 nghi vấn, xác nhận 3). Các comment mẫu xuất hiện trong phần này gồm:
+
+- `Yen has no cents: ¥500 becomes ¥50,000` (đồng yên không có đơn vị xu, nên giá bị nhân 100 lần);
+- `A single-use code can be redeemed twice` (mã dùng một lần lại dùng được hai lần);
+- `Prefer a for loop here` (một góp ý văn phong).
+
+## Bài toán 1: review tốt là gì
+
+[2:01](https://www.youtube.com/watch?v=ghg9q7ptPtg&t=121s) Review tốt đưa ra phát hiện **quan trọng** và **có thể hành động ngay**. Video nêu bốn loại:
+
+| Loại | Ví dụ trên màn hình |
+|---|---|
+| Làm hỏng tính năng đang chạy | Đơn hàng bằng yên bị tính gấp 100 lần; thử lại (retry) vẫn trừ tiền hai lần |
+| Mở lỗ hổng bảo mật | Người dùng nào cũng đọc được mọi đơn hàng |
+| Không làm đúng điều PR định làm | (video không nêu ví dụ riêng) |
+| Trái chuẩn của team | Luật "không ghi dữ liệu khách vào log" |
+
+### Thước đo 1: có bắt được lỗi từng gây sự cố không
+
+Muốn dạy và chấm hệ thống, Anthropic dựng một **eval** (bộ bài kiểm tra chất lượng) từ các PR nội bộ cũ **đã gây sự cố production** (môi trường chạy thật). Câu hỏi cho mỗi bài: nếu lúc đó có Code Review, nó có bắt được bug trước khi merge không?
+
+Vì sao chọn lỗi gây sự cố? Theo Qing Wang, mỗi sự cố là cả đội phải chạy chữa. Họ phải **rollback** (quay về bản cũ), làm **hotfix** (bản sửa gấp) và viết **postmortem** (báo cáo sau sự cố). Chi phí rất lớn.
+
+(Ví dụ thêm: đây giống bộ regression test viết từ bug đã lọt ra production.)
+
+### Thước đo 2: kỹ sư phản ứng thế nào
+
+[3:03](https://www.youtube.com/watch?v=ghg9q7ptPtg&t=183s) Với mỗi phát hiện, Anthropic theo dõi kỹ sư **sửa**, **đánh dấu là sai**, hay **bỏ qua** vì là nit không đáng.
+
+Lý do cần thước đo này: một reviewer **cứ flag (báo) mọi thứ** vẫn có thể được điểm eval cao. Thiếu dấu chấm phẩy, tên biến, cái gì cũng báo. Khi đó bug thật chìm trong **noise** (nhiễu, phát hiện vô ích).
+
+Hãy hình dung (ví dụ thêm): hai reviewer cùng bắt được 8 trên 10 bug cũ. Reviewer A viết 12 comment, reviewer B viết 200 comment. Eval "bắt được bao nhiêu" cho hai bên bằng điểm, nhưng không ai muốn đọc B.
+
+### Thước đo 3: mất mấy vòng để qua
+
+Khi cả người viết PR và reviewer đều là AI, vòng "review, sửa, review, sửa" có thể kéo tới **khoảng 50 vòng**. Tệ hơn, PR bị **intent drift** (lệch khỏi mục tiêu ban đầu). Hình minh hoạ: vòng 1 là "Rework checkout", vòng 2 sửa tổng tiền yên, vòng 9 đổi tên type `Cart`, vòng 21 đổi logger, vòng 37 dời config, vòng 50 viết lại mẫu email.
+
+Cách sửa trong video:
+
+- giới hạn Code Review vào **những gì PR hiện tại thay đổi**;
+- cho phép sửa trọn trong phạm vi PR (**full-PR fixes**). Video không nói rõ cụm này nghĩa cụ thể là gì.
+
+Kết quả với PR nội bộ: tỉ lệ **qua ngay sau một vòng** tăng từ **65% lên 78%** (số của Anthropic).
+
+## Bài toán 2: tin được không
+
+[4:30](https://www.youtube.com/watch?v=ghg9q7ptPtg&t=270s) Video tách việc review thành hai bước, gọi là **Find and Verify**. (Giải thích thêm: một agent vừa tìm vừa tự kết luận thì dễ báo sai, nên cần bên khác kiểm lại.)
+
+```mermaid
+flowchart LR
+    A["PR được mở"] --> B["Các finder agent quét diff theo nhiều góc nhìn"]
+    B --> C["Danh sách nghi vấn"]
+    C --> D["Các verifier agent kiểm từng nghi vấn"]
+    D --> E{"Đủ đồng thuận?"}
+    E -->|"có"| F["Đăng lên PR kèm mức độ"]
+    E -->|"không"| G["Loại bỏ"]
+```
+
+- **Finder** (agent tìm lỗi): mỗi agent nhìn theo một góc, tạo ra các **nghi vấn** (candidate).
+- **Verifier** (agent kiểm lại, độc lập): hỏi "phát hiện này có thật không?", gắn mức độ, và loại **false positive** (báo nhầm).
+
+Ba mức độ:
+
+| Mức | Nghĩa |
+|---|---|
+| `Important` | Quan trọng |
+| `Nit` | Nhỏ nhặt |
+| `Pre-existing` | Lỗi có sẵn từ trước PR này |
+
+Một lỗi **chỉ được đăng khi đủ verifier đồng ý**. Video không nói rõ bao nhiêu là "đủ", có mấy agent, hay dùng model nào.
+
+(Ví von thêm: finder giống tester báo bug rộng tay, verifier giống người triage tái hiện bug trước khi đưa vào backlog.)
+
+## Kết quả ở Anthropic
+
+[5:00](https://www.youtube.com/watch?v=ghg9q7ptPtg&t=300s) Đây là số liệu Anthropic nêu trong video:
+
+| Chỉ số | Kết quả | Phạm vi |
+|---|---|---|
+| Phát hiện bị kỹ sư đánh dấu **sai** | dưới 1% | tính đến tháng 3/2026 |
+| Số PR được merge | hơn gấp đôi | codebase của Claude Code, tháng 6 đến tháng 9/2026 |
+| **Tỉ lệ** PR phải **revert** (hoàn tác) | giảm hơn 40% | cùng codebase, cùng giai đoạn |
+
+Nguồn của số đầu tiên hiện trên màn hình là bài "Bringing Code Review to Claude Code" ngày 9/3/2026. Comment mẫu trong hình là minh hoạ.
+
+Hai lưu ý khi đọc (nhận xét thêm, không có trong video):
+
+- "Dưới 1% bị đánh dấu sai" không có nghĩa 99% phát hiện đều được sửa. Kỹ sư còn có thể bỏ qua.
+- 40% là giảm **tỉ lệ**, không phải số PR. Ví dụ thêm: trước có 100 PR, 10% bị revert, tức 10 PR. Sau có 200 PR, tỉ lệ giảm 40% còn 6%, tức 12 PR.
+
+## Đừng học tủ theo repo của mình
+
+[5:18](https://www.youtube.com/watch?v=ghg9q7ptPtg&t=318s) Đội muốn công cụ chạy tốt trên **mọi** repo. Repo của họ dùng TypeScript và CSS, repo của bạn có thể là Rust và Shell. Họ cẩn thận để không **overfitting** (chỉnh quá khít) vào codebase và eval nội bộ.
+
+Cách làm: nhiều luật riêng **không** đưa vào review gốc, mà đặt trong file **`REVIEW.md`** của từng repo. Nhờ vậy phần lõi giữ tính tổng quát, mỗi team vẫn tuỳ biến được. Ví dụ luật trên màn hình:
+
+- `Ship behind a flag` (tính năng mới phải nằm sau feature flag, tức công tắc bật/tắt tính năng);
+- `Skip src/gen` (bỏ qua thư mục code sinh tự động);
+- `Use our logger` (dùng logger của team).
+
+## Tự dựng hệ thống review của bạn
+
+[5:45](https://www.youtube.com/watch?v=ghg9q7ptPtg&t=345s) Nếu PR dồn nhanh hơn sức review (hình minh hoạ: từ 27 PR đang mở lên hơn 60), bạn có thể tự dựng:
+
+1. **Lập eval từ bug đã gây sự cố.** Màn hình dùng lệnh `git log --oneline --grep=Revert` để tìm các lần revert cũ.
+2. **Đếm** hệ thống của bạn bắt được bao nhiêu trong số đó.
+3. **Theo dõi** tỉ lệ phát hiện thật sự hữu ích (developer có hành động theo).
+4. **Theo dõi** số vòng qua lại để một PR được qua.
+5. **Chỉnh mỗi lần một thay đổi** (prompt mới, thêm verifier...), chỉ giữ thay đổi làm các con số trên tốt lên.
+
+Biểu đồ minh hoạ liệt kê các thay đổi: `Read the callers` (đọc cả nơi gọi hàm), `Flag style issues`, `Search for repeat bugs`, `Longer prompt`, `Add a verifier`. Hình cho thấy cải thiện dần với những thay đổi như `Read the callers` và `Add a verifier`. Video không nói rõ số đo của từng thay đổi.
+
+## Làm theo
+
+[6:18](https://www.youtube.com/watch?v=ghg9q7ptPtg&t=378s) Code Review được làm để bắt những bug bạn dễ lọt khi đọc lướt, để người tập trung vào quyết định kiến trúc. Theo mô tả video, nó có trên gói **Claude Team và Enterprise**. Trang sản phẩm: [claude.com/product/code-review](https://claude.com/product/code-review).
+
+1. Vào phần cài đặt quản trị. Màn hình hiện `claude.ai/admin-settings/claude-ship`, mục "Claude Ship" (Beta).
+2. Bật công tắc `Review`.
+3. Bấm `Add a repository` và chọn **một** repo trước (demo chọn `acme/shop`).
+4. Mặc định nó nhắm vào bug có thể làm hỏng production.
+5. Muốn chỉnh, thêm file `REVIEW.md` ghi luật của team. Các dòng trong demo:
+
+```text
+New API routes need an integration test
+Treat migrations and CLAUDE.md violations as Important
+Skip lockfiles and lint, CI covers those
+```
+
+Nghĩa là: route API mới phải có integration test. Vấn đề về migration và vi phạm `CLAUDE.md` tính là `Important`. Bỏ qua lockfile và lint vì **CI** (hệ thống build và test tự động) đã lo.
+
+## Tự kiểm tra
+
+1. Một reviewer bắt được 100% bug trong eval sự cố cũ. Vì sao vậy vẫn chưa đủ để kết luận nó tốt?
+2. Finder báo 20 nghi vấn, verifier xác nhận 8. Người dùng thấy gì, và bước verify giải quyết bài toán nào trong hai bài toán đầu video?
+3. PR sửa lỗi tính tiền đã qua 15 vòng review giữa hai agent và giờ đang đổi tên file config. Chuyện gì đang xảy ra, và chỉnh gì?
+4. Team bạn muốn luật "mọi màn hình mới phải có Appium test". Đặt nó ở đâu, và vì sao không nhét vào prompt review chung cho mọi repo?
+
+**Đáp án**
+
+1. Nó có thể đạt 100% chỉ bằng cách flag mọi thứ. Cần xem thêm kỹ sư sửa, bác bỏ hay bỏ qua các phát hiện, và số vòng để PR được qua.
+2. Người dùng chỉ thấy 8 phát hiện đã được xác nhận; 12 nghi vấn còn lại bị loại trước khi đăng. Đó là bài toán "có tin được không".
+3. Đây là intent drift trong vòng lặp review và sửa. Cần giới hạn review vào những gì PR thay đổi để bám đúng mục tiêu ban đầu.
+4. Trong `REVIEW.md` của repo đó. Phần lõi giữ tổng quát để dùng được cho repo khác.
+
+## Nhớ ba điều
+
+1. **Đo bằng lỗi đã từng gây sự cố, và đo cả độ hữu ích.** Chỉ đếm số bug bắt được sẽ thưởng cho kẻ báo mọi thứ.
+2. **Tách tìm và kiểm.** Phát hiện chỉ được đăng sau khi đủ verifier độc lập đồng ý.
+3. **Luật riêng của team để trong `REVIEW.md`, và mỗi lần chỉ chỉnh một thứ.**
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-11-24-8Aoq6mJeAXI.md -->
+
+---
+video: "8Aoq6mJeAXI"
+video_title: "Lessons from building agents on the Claude Platform"
+published: "2026-11-24"
+collected: "2026-12-26"
+title: "Bài học xây agent trên Claude Platform: tách bộ não khỏi sandbox, nhiều agent và bộ nhớ"
+topics: ["agent-sdk", "memory-and-state", "subagents-and-orchestration"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=8Aoq6mJeAXI
+## Bạn sẽ học được gì
+
+- **Claude Managed Agents** là gì và vì sao Anthropic phải xây lại nó nhiều lần.
+- Vì sao không nên nhét cả agent vào một container, và kiểu kiến trúc **brain and hands** (bộ não tách khỏi đôi tay).
+- Cách điều phối nhiều agent, kể cả để Claude tự viết **harness** (lớp bọc quanh model) lúc chạy.
+- Cách **dreaming** (một lượt dọn bộ nhớ chạy nền) sửa ký ức sai của agent.
+
+Bạn nên biết agent, container và cron job là gì.
+
+## Mở đầu: hình ảnh giấc mơ
+
+[0:00](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=0s) Ba người trong video đều làm ở Anthropic: Jess Yan và Michael Cohen (nhóm Managed Agents), Lance Martin (nhóm Claude Platform). Lance ví: não người dùng giấc mơ để gộp ký ức trong ngày vào kiến thức chung. Agent cũng cần một quá trình giống vậy để quyết điều gì quan trọng và trộn vào kho kiến thức. Phần cuối bài quay lại ý này.
+
+## Managed Agents là gì và vì sao ra đời
+
+[0:23](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=23s) Đó là bộ API và giao diện cho lập trình viên, để công ty lớn nhỏ xây agent và triển khai ở quy mô lớn. Thay vì chỉ bán token thô, nền tảng cho sẵn năng lực kiểu agent với giao diện tuỳ biến được. Video nói sản phẩm ra mắt vào mùa xuân; năm ra mắt chưa rõ.
+
+[0:50](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=50s) Trong nội bộ Anthropic, phiên bản kiểu nền tảng này đã được dựng **ba lần**. Hành trình được kể như sau:
+
+- Bắt đầu là công cụ nâng năng suất nội bộ, để agent làm việc ngay chỗ đội đang làm.
+- Sau đó chuyển vào các ứng dụng của Anthropic.
+- Hạ tầng được xây lại từ đầu để đưa bài học vào.
+
+Họ nhận ra khách bên ngoài vấp cùng vấn đề: không chạy được agent ở quy mô lớn hoặc trong nhiều giờ. Nền tảng ra đời để giúp họ lên **production** (môi trường thật) nhanh hơn.
+
+## Primitives: những khối cơ bản
+
+[1:55](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=115s) **Vấn đề:** model đổi liên tục, giữ harness theo kịp rất khó. **Hướng giải:** xây trên vài **primitive** (khối cơ bản) ổn định.
+
+Michael tóm tắt: cốt lõi của agent là một **vòng lặp `while`**. Khi Claude thông minh hơn, nó tự nhiên biết dùng terminal, gọi lệnh bash, sửa file. Vì vậy cần **sandbox** (môi trường cách ly): một máy tính với hệ thống file để model chạy lệnh.
+
+[2:45](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=165s) Thủ tục lặp đi lặp lại được gói thành **skill**. Chạy ở quy mô lớn đòi bảo mật cao, nhất là sandbox. Ví dụ khi agent nối tới máy chủ SMTP (gửi mail), thông tin đăng nhập **không bao giờ được lộ ra đâu**. Anthropic muốn gói phần bảo trì và bảo mật phức tạp này lại để khách không phải lo, vì họ biết cách khai thác Claude tốt nhất.
+
+## Chi phí và giao việc
+
+[3:51](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=231s) Khi chuyển từ thử nghiệm sang production, chi phí là mối lo chính. Managed Agents tích hợp sẵn tối ưu như **prompt caching** (lưu phần đầu prompt cố định để lần sau đọc lại rẻ và nhanh).
+
+Cách mở rộng phổ biến: lúc đầu dùng model mạnh cho việc phức tạp, sau đó chuyển sang **multi-agent orchestration** (điều phối nhiều agent): model mạnh nhất làm **coordinator** (điều phối), các model phổ thông làm việc. Cách này giúp tính ngân sách và tiết kiệm cho việc chạy dài, không đồng bộ. Giao cho subagent (agent con) cũng giúp agent nhìn lại việc và quản lý luồng phức tạp.
+
+## Nhiều agent: từ nhắn tin tới code điều phối
+
+[5:00](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=300s) Nhiều agent phối hợp thì **tỷ lệ hoàn thành việc tăng**.
+
+| Đời | Cách làm | Giới hạn hoặc lợi ích |
+|---|---|---|
+| Bản đầu | Một coordinator nhắn qua lại với các agent sống lâu, mỗi agent tự làm mạch việc riêng | Gọn, nhưng giao tiếp đơn sơ |
+| Nhu cầu thật | Rẽ nhánh, vòng `for` trên agent, chạy song song rồi **reduce** (gộp) về một kết quả | Phức tạp hơn nhiều |
+| Cách mới | Để Claude **tự viết code** nối các agent và kết quả với nhau ngay lúc chạy | Kết quả rất tốt ở các việc khó, dài hơi |
+
+Bài học họ nêu: **đừng áp đặt một cách làm cố định**. Video không đưa số đo tỷ lệ tăng. Họ dự định sau này cho người dùng tự định nghĩa workflow, gửi lên để chạy hộ, rồi **hill climb** (cải thiện từng bước theo điểm) trên harness đó.
+
+[7:24](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=444s) Để model tự định harness theo hình dạng của việc là một kiểu làm mạnh, và cũng liên quan tới quản lý chi phí.
+
+- Managed Agents có **outcomes**: chạy trong vòng lặp cho tới khi đạt kết quả mong muốn.
+- Thường outcome chỉ chỉnh prompt hoặc một phần nhỏ. Rộng hơn, nó có thể chỉnh cả prompt lẫn harness.
+- **Flows** biến harness thành thứ Claude tự sửa trong vòng lặp để đạt mục tiêu.
+
+Điều làm được việc này là kiến trúc **brain and hands**: harness là **bộ não**, giao việc cho **đôi tay** là sandbox hoặc MCP server (máy chủ cung cấp công cụ). Các khối không dính chặt nhau. Một đội có thể chọn phiên không cần sandbox, không MCP hay không skill, mà vẫn dùng phần còn lại. Nhờ vậy họ ra tính năng nhanh hơn.
+
+## Bài học hạ tầng: đừng nhét tất cả vào một container
+
+[8:57](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=537s) Phiên bản đầu đơn giản là đưa Claude vào một container, **mọi thứ nằm trong đó**. Họ thấy ngay là không tin cậy và chậm:
+
+- Container vốn để sống ngắn (**ephemeral**), không phải chạy nhiều giờ liền.
+- Không có **checkpoint** (lưu trạng thái định kỳ) xuống database thì container chết là **cả phiên chết**.
+
+[10:00](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=600s) Cách nghĩ mới: hạ tầng là **"cattle, not pets"** (đàn gia súc, không phải thú cưng). Đừng quá quý một instance (bản đang chạy) nào. Nó sập hay ngừng thì dựng sandbox mới từ checkpoint, việc này rẻ. Claude được tách khỏi hạ tầng, vẫn làm việc tiếp, ra internet và dùng các khối khác mà không bị buộc vào sandbox.
+
+```mermaid
+flowchart LR
+    A["Bộ não: harness và Claude"] --> B["Sandbox: dựng lại được"]
+    A --> C["MCP server"]
+    A --> D["Skill và các khối khác"]
+    E["Checkpoint đã lưu"] --> B
+```
+
+So với test (ví von thêm): đây giống việc không phụ thuộc một máy emulator "quý". Hỏng thì tạo máy mới từ image và chạy tiếp.
+
+## Khách hàng dùng ra sao
+
+[10:34](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=634s) Khách nói các primitive giúp ra thị trường và thử nghiệm rất nhanh. Ví dụ:
+
+- một khách dùng sandbox để chạy code cho khách của họ, và cách ly code cho phần phân tích ứng dụng,
+- một khách dùng Managed Agents cho **memory** (bộ nhớ),
+- một khách khác dùng cho **outcomes**.
+
+[11:10](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=670s) Một startup công nghệ pháp lý mở Managed Agents cho **mọi nhân viên**. Các khối đủ đơn giản nên người không lập trình cũng nhanh chóng tự xây. Trong vài giờ, ai cũng có "chánh văn phòng" (chief of staff) là một agent riêng theo quy trình của mình. Bài học: công ty khó kéo nhân viên dùng AI có thể do chưa đưa đúng giao diện. Agent phải **gặp người dùng ở nơi họ đang làm**, và nền tảng phải dạy họ một cách đơn giản, gần gũi.
+
+## Bộ nhớ và dreaming
+
+[12:20](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=740s) Video trích Kierkegaard: đời chỉ hiểu được khi nhìn lại, nhưng phải sống tiến về phía trước. Bộ nhớ agent cũng có hai bước:
+
+| Bước | Khi nào | Làm gì |
+|---|---|---|
+| **Encoding** (ghi ký ức) | Ngay trong lúc làm việc (*hot path*) | Ghi điều agent thấy quan trọng vào kho dạng file. Chưa đối chiếu với ký ức cũ |
+| **Dreaming** | Quá trình riêng, chạy **offline** | Gộp và giải quyết mâu thuẫn giữa các ký ức |
+
+Vì sao cần cả hai: Claude ghi ký ức "tham lam" và độc lập ở từng việc, không gộp lại, nên kho ký ức trở nên **rời rạc, mâu thuẫn**.
+
+[14:00](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=840s) Ví dụ: Lance cho agent chơi Pokémon rất dài. Agent ghi sai vị trí của một thứ. Không có dreaming, mỗi lần chơi đều bị ký ức sai đó dẫn vào bẫy, và nó bị **khoá cứng** ở đó. Có dreaming, agent đọc log các phiên trước, thấy ký ức sai, sửa lại và đi tiếp.
+
+[15:00](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=900s) Mấu chốt: dreaming đọc **log phiên trước cùng với kho ký ức**, tức là so cái đã thật sự xảy ra với cái đã ghi.
+
+[15:11](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=911s) Lúc mới ra memory, họ còn đang thử hiệu năng và quy mô bằng eval (bộ chấm tự động), chưa hiểu hết cạm bẫy. Nhưng họ biết **versioning** (lưu phiên bản) và **audit trail** (vết kiểm tra: ai đổi gì) rất quan trọng. Nhờ nền tảng đã coi bộ nhớ là thứ thay đổi theo thời gian, việc thêm dreaming sau đó rất tự nhiên.
+
+[16:05](https://www.youtube.com/watch?v=8Aoq6mJeAXI&t=965s) Trong game của Lance, dreaming được kích hoạt **theo lịch** sau một số vòng chơi, bằng **cron job** chạy nền. Claude vẫn chơi trong khi dreaming sửa kho ký ức. Video không nói rõ bao nhiêu vòng.
+
+## Tự kiểm tra
+
+1. Vì sao chạy cả harness bên trong container làm phiên dễ mất, và hai thay đổi nào giải quyết?
+2. Agent ghi "nút Login có id `btn_login`" nhưng app đã đổi id. Ghi ký ức trong lúc làm có đủ để sửa không? Cần thêm gì?
+3. Bạn có 20 file test độc lập cần phân tích rồi gộp thành một báo cáo. Đây là kiểu điều phối nào, và model nào làm vai nào?
+4. Vì sao phải có versioning cho bộ nhớ khi có một quá trình tự sửa nó?
+
+**Đáp án**
+
+1. Container sống ngắn; nó chết thì mọi trạng thái bên trong mất. Lưu checkpoint xuống database, và tách harness (bộ não) khỏi sandbox để dựng sandbox mới được.
+2. Chưa đủ, vì ghi trong lúc làm không đối chiếu ký ức cũ. Cần một lượt dreaming đọc log phiên trước cùng kho ký ức rồi sửa.
+3. Chạy song song rồi reduce. Theo hướng của video, model mạnh làm coordinator và gộp, model phổ thông làm từng file.
+4. Lượt tự sửa có thể sửa sai. Có phiên bản và vết kiểm tra thì xem được đã đổi gì và quay lại được.
+
+## Nhớ ba điều
+
+1. **Tách bộ não khỏi đôi tay**: hạ tầng hỏng thì thay, việc vẫn tiếp.
+2. **Đừng đóng cứng cách điều phối**; model giỏi có thể tự viết harness theo việc.
+3. **Ghi nhớ chưa đủ, phải dọn nhớ** bằng cách đối chiếu với log, và giữ lịch sử thay đổi.
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-11-11-C33hJGt-ySg.md -->
+
+---
+video: "C33hJGt-ySg"
+video_title: "Fable 5.2 or Opus? When to use each model in Claude Code"
+published: "2026-11-11"
+collected: "2026-12-26"
+title: "Chọn Fable, Opus, Sonnet hay Haiku trong Claude Code, và chia việc giữa chúng"
+topics: ["models-and-releases", "token-optimization", "subagents-and-orchestration"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=C33hJGt-ySg
+## Bạn sẽ học được gì
+
+- Biết model mặc định nên dùng, và cần làm gì trước khi đổi sang model mạnh hơn.
+- Chọn giữa Fable 5.2, Opus 5.5, Sonnet 5.5 và Haiku 5.5 theo loại việc và giá.
+- Chia một việc lớn cho nhiều model bằng **subagent** (agent con có context riêng).
+
+Bạn cần biết **token** là đơn vị model dùng để tính văn bản vào và ra. Giá và tên model dưới đây là theo video, đăng ngày 11/11/2026. Mô tả video ghi rằng khả năng dùng và giới hạn sử dụng khác nhau theo gói của bạn.
+
+## Mặc định: Opus 5.5 ở mức Medium
+
+[0:00](https://www.youtube.com/watch?v=C33hJGt-ySg&t=0s) Video giới thiệu Fable 5.2 là model mạnh nhất được phát hành rộng rãi của Anthropic cho các lĩnh vực kỹ thuật. Tuy vậy, điểm bắt đầu được khuyên dùng là **Opus 5.5** với **effort** (mức suy nghĩ của model) là **Medium**. Đây là lựa chọn hằng ngày cho code phức tạp và công việc tri thức.
+
+Ví dụ trên màn hình là một việc đụng tới data model, API và giao diện:
+
+```text
+Add monthly subscriptions to the shop. Customers pick a plan at checkout, get billed each month, and can cancel from their account.
+```
+
+(Thêm gói đăng ký theo tháng cho cửa hàng: chọn gói khi thanh toán, bị tính tiền mỗi tháng, huỷ được trong tài khoản.)
+
+**Khi kết quả chưa đạt**, đừng đổi model ngay. Trước hết hãy **tăng effort từ Medium lên High**. Đây là điều chỉnh nhỏ hơn: nó giữ được **prompt cache** (phần đầu prompt đã lưu để đọc lại rẻ và nhanh) và cho model xử lý sâu hơn.
+
+## Fable 5.2: việc lớn và chưa rõ đường đi
+
+[0:45](https://www.youtube.com/watch?v=C33hJGt-ySg&t=45s) Chuyển lên **Fable 5.2** khi việc có đủ các đặc điểm sau:
+
+- Tham vọng và **open-ended** (không có lời giải định sẵn).
+- Trải trên codebase lớn.
+- Phán đoán và độ chính xác là quan trọng.
+
+Ví dụ trong video là chuyển cả ứng dụng sang kiến trúc mới mà không có tài liệu từng bước. Giá là $8 cho một triệu token input và $40 cho một triệu token output, **gấp đôi Opus 5.5**. Vì vậy nó dành cho việc mà chất lượng là trên hết.
+
+Prompt trong demo nêu đích và ràng buộc, không nêu các bước:
+
+```text
+Move the shop from one codebase to separate services. Checkout can't go down, and no order can be lost. Work out how to get there and test every step.
+```
+
+(Tách cửa hàng thành các service riêng. Checkout không được sập, không được mất đơn nào. Tự tìm cách làm và test từng bước.)
+
+Fable lập plan gồm 31 **milestone** (cột mốc), xếp thứ tự để checkout luôn chạy, rồi làm từng bước và test liên tục. Sáu bước trong số đó hiện trên màn hình (phần giải nghĩa trong ngoặc là thêm):
+
+1. `Freeze contracts so nothing moves under us` (đóng băng các giao kèo giữa các phần).
+2. `Add an API gateway in front of the shop` (đặt một cổng API phía trước).
+3. `Extract catalog, the service with the fewest writes` (tách catalog trước, vì nó ít ghi dữ liệu nhất).
+4. `Shadow traffic to compare old and new` (gửi bản sao traffic thật để so hệ cũ với hệ mới).
+5. `Dual-write orders, so none can be lost` (ghi đơn hàng vào cả hai nơi).
+6. `Checkout canary, then ramp to 100%` (chuyển một phần nhỏ người dùng trước, rồi tăng dần).
+
+## Sonnet 5.5: việc đã rõ phạm vi
+
+[1:28](https://www.youtube.com/watch?v=C33hJGt-ySg&t=88s) Chuyển xuống **Sonnet 5.5** khi việc **well-scoped** (phạm vi rõ): yêu cầu rõ, có bước tái hiện lỗi, và bạn quan tâm tốc độ và chi phí. Giá là $2 input và $10 output, **bằng nửa Opus 5.5**, và nhanh hơn.
+
+Ví dụ là issue 212: tổng giỏ hàng bỏ qua mã giảm giá `SAVE20`. Đã có sẵn test đang fail:
+
+```text
+FAIL packages/cart/total.test.ts -> discount code
+AssertionError: expected 100 to be 80
+```
+
+Prompt dùng với Sonnet 5.5, effort Medium:
+
+```text
+Fix issue 212, the cart total ignores the discount code. It's done when the reproduction passes.
+```
+
+(Sửa issue 212. Xong khi test tái hiện lỗi pass.) Điểm đáng chú ý là việc này có **điều kiện hoàn thành** kiểm được bằng máy.
+
+## Haiku 5.5: việc đơn giản, lặp rất nhiều lần
+
+[1:52](https://www.youtube.com/watch?v=C33hJGt-ySg&t=112s) **Haiku 5.5** nhanh nhất và rẻ nhất: $0.10 input và $0.50 output cho một triệu token. Nó hợp với việc khối lượng lớn, nhạy về chi phí, chạy đi chạy lại qua **Claude API**:
+
+- **Summarization** (tóm tắt).
+- **Classification** (phân loại).
+- **Routing** (chuyển yêu cầu đến đúng nơi).
+
+Ví dụ: phân loại mỗi tin nhắn mới của khách thành đơn hàng, hoàn tiền hoặc lỗi. Lưu ý, ở đây Claude Code được nhờ **viết tính năng**, còn Haiku là model mà tính năng đó gọi khi chạy:
+
+```text
+Add sorting to the shop's inbox: label each new customer message as an order, a refund or a bug. Use Haiku 5.5 through the Claude API.
+```
+
+## Bảng so sánh
+
+| Model | Hợp với | Input / Output (mỗi triệu token) | Tốc độ video nêu |
+|---|---|---|---|
+| Fable 5.2 | Việc kỹ thuật tham vọng, open-ended | $8 / $40 | Video không nói rõ |
+| Opus 5.5 | Code phức tạp, công việc tri thức (mặc định) | $4 / $20 | Video không nói rõ |
+| Sonnet 5.5 | Việc rõ phạm vi, chi phí thấp hơn | $2 / $10 | Nhanh |
+| Haiku 5.5 | Khối lượng lớn, nhạy về chi phí | $0.10 / $0.50 | Nhanh nhất |
+
+**Ví dụ thêm để cảm nhận giá** (minh hoạ, không phải số đo của video). Giả sử một việc tốn 1 triệu token input và 200.000 token output, và model nào cũng tốn như nhau:
+
+| Model | Cách tính | Tổng |
+|---|---|---|
+| Fable 5.2 | 8 + 0,2 × 40 | $16 |
+| Opus 5.5 | 4 + 0,2 × 20 | $8 |
+| Sonnet 5.5 | 2 + 0,2 × 10 | $4 |
+| Haiku 5.5 | 0,10 + 0,2 × 0,50 | $0,20 |
+
+Thực tế số token mỗi model dùng có thể khác nhau, và phép tính này bỏ qua cache.
+
+## Chia một việc cho nhiều model
+
+[2:19](https://www.youtube.com/watch?v=C33hJGt-ySg&t=139s) Bạn không phải chọn một model cho cả việc. Trong Claude Code, phiên chính có thể giao từng phần cho subagent. Mỗi subagent là một Claude riêng, có context riêng, và báo kết quả về phiên chính.
+
+Cách chia trong video: phần cần phán đoán để Fable 5.2 lo, phần rõ phạm vi giao cho Sonnet 5.5.
+
+```mermaid
+flowchart TD
+    F["Fable 5.2: lập plan, quyết định breaking change"] --> A["Sonnet: nâng cấp cart, sửa test"]
+    F --> B["Sonnet: nâng cấp checkout, sửa test"]
+    F --> C["Sonnet: nâng cấp catalog, sửa test"]
+    A --> V["Fable 5.2: kiểm cả cửa hàng còn chạy"]
+    B --> V
+    C --> V
+```
+
+Prompt trong demo (**breaking change** là thay đổi làm code cũ không còn chạy được):
+
+```text
+Upgrade the shop to the new major version of the framework. Lead from this session. Use Sonnet subagents to upgrade each package and fix its tests.
+```
+
+(Nâng cửa hàng lên phiên bản lớn mới của framework. Phiên này chỉ huy. Dùng subagent Sonnet để nâng cấp từng package và sửa test.)
+
+Các subagent chạy song song ở nền. Màn hình hiện `Running agent Upgrade the catalog package`, rồi một tin báo về: `The cart package is upgraded. Two to go.` (cart xong, còn hai).
+
+## Tổng kết cách chọn
+
+[2:59](https://www.youtube.com/watch?v=C33hJGt-ySg&t=179s) Opus 5.5 cho code phức tạp nói chung. Fable 5.2 cho việc tham vọng, open-ended. Sonnet 5.5 cho việc rõ phạm vi, tiết kiệm. Haiku 5.5 cho việc khối lượng lớn.
+
+Để biết từng model làm tốt đến đâu **trên việc và project của chính bạn**, video khuyên làm theo bài hướng dẫn: [Which Claude model should you build with](https://claude.dev/blog/which-claude-model-should-you-build-with/). Video không nói rõ các bước đo trong bài đó.
+
+## Làm theo
+
+1. Trong Claude Code, chọn **Opus 5.5** và effort **Medium** ở bộ chọn model.
+2. Giao việc. Nếu kết quả chưa đạt, tăng effort lên **High** trước.
+3. Việc lớn và open-ended: chuyển sang Fable 5.2, nêu đích, ràng buộc và yêu cầu test từng bước.
+4. Lỗi đã có test tái hiện: chuyển sang Sonnet 5.5, ghi rõ `It's done when the reproduction passes.`
+5. Việc gồm nhiều phần độc lập: để phiên mạnh chỉ huy và ghi trong prompt `Use Sonnet subagents to upgrade each package and fix its tests.` (đổi phần việc theo project của bạn).
+
+Video không nói rõ lệnh gõ để đổi model hay effort, chỉ cho thấy bộ chọn trên giao diện.
+
+## Tự kiểm tra
+
+1. Opus 5.5 Medium cho ra lời giải thiếu sót. Bước tiếp theo là gì, và vì sao chưa đổi sang Fable?
+2. Bạn có một lỗi với test tái hiện rõ ràng, và một việc tách monolith (ứng dụng gộp trong một codebase) mà không ai biết các bước. Mỗi việc dùng model nào?
+3. Một tính năng phân loại 10 triệu token input và 1 triệu token output mỗi ngày. Theo giá trong video, Haiku và Sonnet tốn bao nhiêu?
+4. Vì sao trong demo nâng cấp framework, người ta không giao phần quyết định breaking change cho các subagent Sonnet?
+
+**Đáp án**
+
+1. Tăng effort lên High. Đây là điều chỉnh nhỏ hơn, giữ được prompt cache mà model vẫn xử lý sâu hơn.
+2. Lỗi có test tái hiện: Sonnet 5.5. Tách monolith: Fable 5.2.
+3. Haiku: 10 × 0,10 + 1 × 0,50 = $1,50 mỗi ngày. Sonnet: 10 × 2 + 1 × 10 = $30 mỗi ngày.
+4. Phần đó cần phán đoán và độ chính xác, nên thuộc về Fable 5.2 ở phiên chính. Subagent nhận phần rõ phạm vi: một package và test của nó.
+
+## Nhớ ba điều
+
+1. **Bắt đầu bằng Opus 5.5, effort Medium.** Chưa đạt thì tăng effort trước khi đổi model.
+2. **Chọn theo loại việc:** open-ended thì Fable, rõ phạm vi thì Sonnet, lặp khối lượng lớn thì Haiku.
+3. **Một việc có thể dùng nhiều model:** model mạnh chỉ huy và kiểm, subagent rẻ hơn làm từng phần.
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-11-06-4ZsVR-6YOzs.md -->
+
+---
+video: "4ZsVR-6YOzs"
+video_title: "How Salesforce uses Claude Code"
+published: "2026-11-06"
+collected: "2026-12-26"
+title: "Salesforce đưa hàng nghìn kỹ sư lên tự động hoá: đo ROI, nấc trưởng thành và kiểm chứng"
+topics: ["evals", "verification-and-review", "ai-engineering-trends"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=4ZsVR-6YOzs
+## Bạn sẽ học được gì
+
+- Cách Salesforce đo lợi ích của AI viết code bằng **effective output score** (điểm sản lượng thực), thay vì đếm dòng.
+- **Agentic maturity curve** (đường trưởng thành khi dùng agent): vì sao nhiều người kẹt ở việc vặt và cách đẩy họ lên.
+- Vì sao "tự chủ mà không kiểm chứng" chỉ là diễn sự tự tin, và cách chấm việc của agent theo bằng chứng.
+- Cách chọn cỡ việc và chọn model cho đúng.
+
+Bạn nên biết CI/CD, code review và **skill** (gói hướng dẫn mà Claude nạp khi cần) là gì.
+
+## Bối cảnh: việc trước đây mất cả năm
+
+[0:00](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=0s) Boris Cherny (phụ trách Claude Code) nói chuyện với Muralidhar Krishnaprasad (Chủ tịch kiêm CTO của Salesforce) và Richard Pack (Distinguished Architect, kiến trúc sư cấp cao).
+
+Câu hỏi: tính năng nào một năm trước không thể làm được? Câu trả lời là mảng **headless** (dùng sản phẩm qua API, không cần màn hình). Salesforce có hàng chục năm code, không phải thứ gì cũng có API. Trước đây, rà từng trang để tìm API còn thiếu là dự án 6 tháng tới một năm. Nay họ đạt **80 tới 90% độ phủ API** cho tất cả các cloud (các dòng sản phẩm) trong chưa đầy vài tháng, không cần họp liên đội. Video còn nhắc tên "Claude Force" là thứ làm được nhờ headless, nhưng không giải thích nó là gì.
+
+## Đo ROI: không đếm dòng code
+
+[1:31](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=91s) **Vấn đề:** đo **ROI** (lợi ích so với chi phí) bằng số dòng code là vô nghĩa, vì người ta có thể thêm comment mãi.
+
+**Giải pháp:** làm cùng các nhà nghiên cứu Stanford để tạo **effective output score**. Điểm này xét code được sinh ra là gì, tốt tới đâu, hiệu quả tới đâu:
+
+| Loại thay đổi | Điểm |
+|---|---|
+| Sửa đơn giản, thêm comment | thấp |
+| Thay đổi logic, tạo cái mới | cao |
+
+Từ đó họ đo được **chi phí trên mỗi đơn vị sản lượng thực** (*dollar per effective output*). Effective output của Salesforce đã tăng **2 lần**.
+
+Cách nhìn ROI là **trước và sau**: khi đưa agent vào hoặc đổi quy trình, họ biết đang dùng gì, tốn bao nhiêu token, rồi so xem có khác biệt đáng kể không. Các bộ phận khác (không viết code) thì đang tìm chỉ số phù hợp riêng.
+
+Video không nói rõ công thức tính điểm.
+
+## Đường trưởng thành khi dùng agent
+
+[3:18](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=198s) Salesforce dùng Claude Code cho toàn bộ **SDLC** (vòng đời phát triển phần mềm). Họ cùng Anthropic xây đường trưởng thành này.
+
+**Điều họ phát hiện:** dù đã thúc đẩy nhiều, người ta vẫn chỉ nhờ việc cấp thấp, chưa để agent làm việc cho mình. Trong một, hai tháng, họ đẩy được rất nhiều kỹ sư từ mức cơ bản lên **P3 và P4** (các nấc cao trên đường cong), tức là viết code theo kiểu agent thật sự. Sản lượng tăng 2 lần trên mọi stack (bộ công nghệ), chất lượng cao hơn, không phải 2 lần bug.
+
+**Vì sao người mới kẹt:** họ không biết "tốt" trông thế nào và không nói ra. Việc đơn giản thì vẫn xong. Việc dài hơi (**long-horizon**) thì agent không giao được kết quả, vì:
+
+- prompt không nói thế nào là tốt, thế nào là xấu,
+- không có plan đầy đủ,
+- thiếu các thói quen làm việc tương tự.
+
+Các nấc tiếp theo là dùng agent team (nhóm agent) và **subagent** (agent con có context riêng), và để harness (lớp công cụ bọc quanh model) đỡ giúp bạn.
+
+[5:00](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=300s) Đường cong bắt đầu từ làm việc song song và quản lý quy trình, kết thúc ở **tự chủ và tự động hoá**: agent tự dẫn quy trình qua các việc của SDLC. Ví dụ:
+
+```mermaid
+flowchart LR
+    A["Test fail trên CI/CD"] --> B["Một agent nhận và sửa"]
+    B --> C["Agent khác review code"]
+    C --> D["Merge thay đổi"]
+```
+
+Lúc đầu ai cũng tự làm tay. Nay hàng nghìn người làm ở chế độ tự chủ. Họ nói đây không phải trò được-mất, mà là bước sang một cách dùng agent mới. Video không mô tả chi tiết từng nấc P1 tới P4.
+
+## Đưa cả công ty lên
+
+[5:38](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=338s) Lên P3, P4 là chuyện đào tạo và học cho mọi người. Thứ có tác dụng: **cảm hứng cộng dữ liệu thật**, nhiều người demo cách mình làm, giải một bài toán trực tiếp, cởi mở. Cloud nào cũng có sáng tạo làm bằng agent trong vài tuần mà trước đây mất nhiều tháng, và là sản phẩm thật sắp công bố.
+
+[6:30](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=390s) Hai lợi ích ngoài viết code:
+
+- Hiểu code của người khác trước đây mất vài ngày vì phải hỏi ba, bốn đội. Bỏ được các cuộc họp này là thay đổi rất lớn.
+- Mỗi đội có một **agent xử lý sự cố** riêng. Ví dụ: một dịch vụ bên ngoài bị báo động và yêu cầu rơi nhầm vào dịch vụ bên trong. Agent đưa ra nguyên nhân gốc, chỉ ra đội chịu trách nhiệm và đã **page** (gọi trực) họ. Người đầu mối chỉ cần nhắn Slack.
+
+## Chia sẻ skill
+
+[7:35](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=455s) **EX Suite** là ý tưởng gom và chia sẻ mọi skill các đội làm ra. Họ có thể **eval** (chấm tự động) để thấy skill hiệu quả ra sao. Ví dụ phát lại các phiên làm việc, có và không để Claude đề xuất cải tiến skill, nhằm tốn ít token hơn hoặc tới kết luận nhanh hơn. Nó nằm trong một "chợ skill" (video nghe là "Uber skill marketplace", không nói rõ tên này nghĩa là gì) và là một phần của harness kỹ thuật.
+
+[8:26](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=506s) Skill được xếp **theo tầng**: cả đội lớn, khối kỹ thuật, từng Scrum team. Lý do: với hàng nghìn repo, muốn ai cũng sửa được bug ở bất kỳ đâu thì phải biết:
+
+1. chọn repo nào,
+2. nhắm vào phần API nào,
+3. dùng quy trình nào cho codebase chưa từng làm, để ra một PR chất lượng.
+
+## Guardrail và chất lượng
+
+[9:00](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=540s) Để sáng tạo nảy từ dưới lên, thấy hiệu quả thì giúp nhân rộng. Muốn vậy cần **guardrail** (lớp kiểm soát an toàn). Chất lượng là chiều quan trọng nhất: đánh giá năng lực và độ hữu ích một cách khoa học trong từng ngữ cảnh, trao đổi xem người ta muốn đạt gì, rồi kiểm xem người khác có đạt được thật không.
+
+Vài tháng gần đây lượng code **tăng gấp đôi**, còn bug **không** gấp đôi, nên tỷ lệ bug thấp hơn nhiều.
+
+[10:00](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=600s) Họ giải thích kết quả đó là nhờ các guardrail: cơ chế kiểm tra chéo việc mọi người làm, giữ cả cách kiểm cũ lẫn cách kiểm mới cho chất lượng code.
+
+[10:19](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=619s) Làm sao đo định lượng? Mọi người theo cùng một quy trình SDLC, dùng hệ thống ticket, gắn nhãn thống nhất. Nhờ vậy có sẵn một **dataset** (tập dữ liệu) sạch, liên kết với PR. Richard và đội tạo **benchmark eval set** (bộ bài chuẩn để chấm) để thử skill hoặc model mới: model mới tốt hơn hay tệ hơn, ROI và chi phí ra sao.
+
+## Kiểm chứng: đừng để agent tự chấm mình
+
+[11:37](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=697s) Câu đáng nhớ nhất: **"Autonomy without validation is confidence theater"** (tự chủ mà không kiểm chứng chỉ là diễn cho có vẻ tự tin).
+
+Làm sao tin một kết quả, kể cả việc không phải code? Dùng **tiêu chí khách quan**:
+
+- Định nghĩa trước "xấu" là gì, như một **negative test case** (ca kiểm thử cho trường hợp sai). Ví dụ: được yêu cầu tạo schema mới mà agent lại thêm trường vào thực thể cũ hoặc đụng vào schema cũ.
+- Không hỏi agent "làm tốt chưa". Hỏi nó **đặc điểm nào có trong kết quả**, **bằng chứng** của đặc điểm đó, và **bằng chứng của đặc điểm xấu**.
+- Lập bảng các đặc điểm tìm được trước khi đi vào chi tiết.
+
+Ví dụ thêm cho ý trên, với một PR thêm test:
+
+| Đặc điểm cần tìm | Loại | Bằng chứng phải nộp |
+|---|---|---|
+| Mỗi kết quả mong đợi có assertion | tốt | Dòng code chứa assertion |
+| Sửa assertion cũ cho qua | xấu | Diff của file test cũ |
+| Thêm `browser.pause` | xấu | Kết quả tìm kiếm trong diff |
+
+## Cỡ việc và chọn model
+
+[12:44](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=764s) Nên giao việc cỡ nào? Thường **việc to hơn (nhiều story point, tức điểm ước lượng độ lớn) thì tốt hơn**, vì công chuẩn bị cho một việc tí hon có thể không đáng. Bạn có thể cùng model chia việc to thành các task nhỏ, tách biệt để thực thi. Việc chỉ vài phút thì làm ngay trong phiên tương tác. Người thường chia việc to thành story point nhỏ, nhưng một đội agent tự chia được mà không cần người chia trước. Dù vậy, **plan ban đầu càng tốt thì kết quả càng tốt**.
+
+[13:52](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=832s) Sai lầm lớn nhất khi triển khai: **không chọn đúng model cho đúng việc** để được ROI đúng với giá đúng. Cụ thể là đánh giá sai độ dài và độ phức tạp của việc. Video kể một bug trong sản phẩm không tìm ra nguyên nhân gốc, phải đưa Opus vào debug và sửa (mốc được nhắc là sau 24 giờ). Video cũng đối chiếu hai loại "bài toán" bằng tên nghe không rõ, nên không nói chắc được ranh giới giữa chúng. Kiểm chứng là phần quan trọng nhất, vì đây là phần mềm kinh doanh của khách: trả lời sai sẽ ảnh hưởng tài chính.
+
+[15:00](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=900s) Một bug nhỏ có thể biến thành bug lớn, khó tìm và khó sửa không kém, nên họ không muốn bản sửa gây ra chuyện đó. Việc dài hơi hợp với model rất lớn.
+
+## Lời khuyên
+
+[15:13](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=913s) **Hãy mạnh dạn.** Chuyển từ *system of engagement* (hệ thống để người thao tác) sang *system of agency* (hệ thống tự hành động thay người). Sáng tạo phải đi cả từ trên xuống và từ dưới lên, có guardrail đúng và môi trường học hỏi, chia sẻ.
+
+[15:45](https://www.youtube.com/watch?v=4ZsVR-6YOzs&t=945s) Một người chia sẻ thói quen: luôn có một **backlog** (danh sách việc tồn) những việc muốn làm. Nhờ agent, giải quyết rất nhanh, rồi họp đội và review thay đổi. Đào sâu vào thì học được nhiều và vui.
+
+## Tự kiểm tra
+
+1. Vì sao effective output score tốt hơn đếm dòng code khi tính ROI?
+2. Trước đây đội tạo 100 đơn vị code có 10 bug. Nay 200 đơn vị code có 12 bug. Số bug tăng, vậy chất lượng tệ đi?
+3. Agent báo: "Đã tạo schema mới đúng yêu cầu". Bạn hỏi gì tiếp theo cách của video?
+4. Vì sao giao một việc đổi tên biến 2 phút cho một đội agent thường không đáng?
+
+**Đáp án**
+
+1. Đếm dòng bị thổi phồng dễ bằng comment. Điểm này cho thấp với sửa vặt, cho cao với thay đổi logic.
+2. Không. Tỷ lệ bug từ 10/100 = 10% xuống 12/200 = 6%. Số này là ví dụ thêm để minh hoạ, không phải số của Salesforce.
+3. Hỏi đặc điểm và bằng chứng: schema mới nằm ở đâu, và có thêm trường vào thực thể cũ hay đụng schema cũ không.
+4. Công chuẩn bị giao việc lớn hơn lợi ích. Việc vài phút nên làm ngay trong phiên tương tác.
+
+## Nhớ ba điều
+
+1. **Đo trước và sau**, bằng chỉ số khó thổi phồng.
+2. **Nói rõ thế nào là tốt, thế nào là xấu** thì mới giao được việc dài.
+3. **Đòi bằng chứng, đừng hỏi agent tự khen mình.**
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-11-04-kJA3fQnntpY.md -->
+
+---
+video: "kJA3fQnntpY"
+video_title: "Collaborate on artifacts in Claude"
+published: "2026-11-04"
+collected: "2026-12-26"
+title: "Làm việc chung trên artifact trong Claude: chia quyền, tracker và hỏi tiến độ"
+topics: ["ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=kJA3fQnntpY
+## Bạn sẽ học được gì
+
+- Hiểu **artifact** (sản phẩm Claude tạo ra từ cuộc chat, mở và chia sẻ được) dùng chung trong team.
+- Phân biệt các quyền khi chia sẻ, nhất là **commenter** và **contributor**.
+- Tự làm được một tài liệu việc tuần và một tracker có ô đánh dấu.
+
+Bạn không cần biết gì trước ngoài việc đã từng chat với Claude.
+
+## Vấn đề được giải
+
+[0:00](https://www.youtube.com/watch?v=kJA3fQnntpY&t=0s) Cách cũ: tải tài liệu về, gửi đi, người khác sửa, gửi lại. Với artifact, ai được chia sẻ đều sửa được ngay trong Claude. Mọi người thấy comment và thay đổi của nhau theo thời gian thực.
+
+Các loại artifact được nêu: **Docs** (tài liệu), **Slides**, **Design** (thiết kế), **Motion** (hoạt hình) và **Dashboard** (bảng số liệu).
+
+Ví dụ xuyên suốt video là tài liệu "Team priorities" (việc ưu tiên của team trong tuần), chia theo thứ Hai tới thứ Năm.
+
+## Tạo tài liệu rồi chia sẻ
+
+[0:25](https://www.youtube.com/watch?v=kJA3fQnntpY&t=25s) Bạn dán ghi chú vào chat và nhờ Claude tạo tài liệu. Nếu bật **connector** (kết nối tới công cụ ngoài) như Slack và Google Drive, Claude tự điền chỗ còn thiếu. Trong demo, tài liệu được dựng từ ba nguồn: ghi chú của người dùng, kênh `#product-team` trên Slack và danh sách ưu tiên tuần trước trong Google Drive.
+
+Khi xong, bạn bấm **Share**, thêm người **trong tổ chức của bạn** và chọn quyền cho từng người.
+
+## Tracker và các quyền
+
+[1:16](https://www.youtube.com/watch?v=kJA3fQnntpY&t=76s) Ngay trong cùng cuộc chat, bạn có thể nhờ Claude làm thêm artifact khác. Demo dựng **tracker** (bảng theo dõi) có ô đánh dấu từ tài liệu vừa tạo, rồi thêm nhãn màu cho việc bị trễ hoặc quá hạn.
+
+Một điểm dễ bỏ qua: prompt yêu cầu rõ rằng dấu tích phải **được lưu lại**, để cả team thấy cùng một danh sách kể cả sau khi đóng.
+
+Các quyền xuất hiện trong menu Share:
+
+| Quyền | Video nói gì |
+|---|---|
+| **Owner** | Người tạo ("Sylvia (you)") |
+| **Editor** | Có trong menu; video không mô tả chi tiết. Theo lời dẫn, người được chia sẻ tài liệu có thể sửa |
+| **Commenter** | **Mặc định** khi bạn thêm người mới |
+| **Contributor** | Nhập thông tin hoặc đánh dấu việc xong, nhưng **không sửa được bản thân tracker** |
+| **Viewer** | Có trong menu; video không mô tả chi tiết |
+
+Màn hình chia sẻ còn có tuỳ chọn "Only people invited" (chỉ người được mời) và "Copy private link" (sao chép link riêng).
+
+Cần nhớ: vì mặc định là commenter, muốn đồng đội tích được ô mà không sửa được bảng thì bạn phải **đổi sang contributor**.
+
+## Sau khi chia sẻ
+
+[2:01](https://www.youtube.com/watch?v=kJA3fQnntpY&t=121s) Artifact được chia sẻ mở được như một trang web.
+
+- Khi ai đó để lại comment, bạn nhờ Claude sửa theo comment đó.
+- Tab **Artifacts** chứa mẫu để bắt đầu, mọi artifact bạn đã làm và được chia sẻ.
+- Quay lại artifact lúc nào cũng được và hỏi Claude về tiến độ, ví dụ *"What did the team get done this week?"* (Tuần này team làm xong những gì?). Demo cho thấy tracker đang ở mức "1 of 13 done" (xong 1 trong 13 việc). Đây là dữ liệu mẫu.
+
+Video không nói rõ gói nào dùng được tính năng này, có giới hạn gì về số người, hay xử lý ra sao khi hai người sửa cùng một chỗ.
+
+## Làm theo
+
+1. Mở chat mới. Bật connector Slack và Google Drive nếu cần (mục **Connectors**, rồi **Add connector**).
+2. Dán ghi chú tuần tới kèm prompt:
+
+```text
+Here are my notes for next week. Add them to a doc my team can edit. Include what's due, who owns what, and flag anything that carried over from last week.
+```
+
+(Đưa ghi chú vào tài liệu cho team sửa được: việc đến hạn, ai phụ trách, và đánh dấu việc tồn từ tuần trước.)
+
+3. Kiểm lại nội dung Claude lấy từ Slack và Drive (bước khuyên thêm, không có trong video).
+4. Trong cùng cuộc chat, dựng tracker:
+
+```text
+Build a tracker from this doc with checkboxes for each priority. Make sure the checkmarks update and save so the whole team sees the same list, even after closing.
+```
+
+5. Thêm nhãn trạng thái:
+
+```text
+Add color-coded status labels to any task that's slipping or overdue.
+```
+
+6. Bấm **Share**, chọn **Add people**, đổi người cần tích ô sang **Contributor**.
+7. Cuối tuần hỏi: `What did the team get done this week?`
+
+## Tự kiểm tra
+
+1. Đồng nghiệp được bạn thêm vào nhưng không tích được ô. Vì sao, và sửa thế nào?
+2. Khi nào nên chọn contributor thay vì editor?
+3. Vì sao prompt dựng tracker phải nói rõ "lưu dấu tích, cả team thấy giống nhau"?
+4. Tracker có 13 việc, đã xong 1. Còn bao nhiêu việc?
+
+**Đáp án**
+
+1. Người mới thêm mặc định là commenter. Đổi sang contributor.
+2. Khi họ chỉ cần nhập dữ liệu hoặc tích việc, còn cấu trúc bảng không được đổi.
+3. Ô tích trên màn hình chưa chắc được lưu và dùng chung. Nói rõ để Claude làm đúng hành vi đó, rồi bạn kiểm lại bằng cách đóng và mở lại.
+4. 13 − 1 = 12 việc.
+
+## Nhớ ba điều
+
+1. **Người mới được thêm là commenter** nếu bạn không đổi.
+2. **Contributor nhập và tích được, không sửa được tracker.**
+3. **Một artifact dùng chung** thay cho vòng tải về, gửi đi, gửi lại.
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-10-23-N6FkmdL0Lg0.md -->
+
+---
+video: "N6FkmdL0Lg0"
+video_title: "How Factory is building autonomous software with Claude"
+published: "2026-10-23"
+collected: "2026-12-26"
+title: "Factory và phần mềm tự vận hành: tạo lòng tin, bài học hiện đại hoá COBOL và harness"
+topics: ["harness-engineering", "ai-engineering-trends"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=N6FkmdL0Lg0
+## Bạn sẽ học được gì
+
+- Hiểu ý tưởng **dark factory** (nhà máy phần mềm tự chạy, "tắt đèn" vẫn làm việc) và thứ đang cản nó.
+- Biết cách một hệ thống agent tạo được lòng tin khi chạy nhiều ngày không ai nhìn.
+- Học mô hình ba vòng tròn: model, **harness** (lớp bọc quanh model), quy trình công ty.
+- Rút ra bài học từ ví dụ một ngân hàng chuyển đổi code COBOL.
+
+Bạn nên biết **agent** là gì: một model tự gọi công cụ trong vòng lặp cho tới khi xong việc.
+
+## Người kể chuyện và mục tiêu
+
+[0:00](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=0s) Đây là cuộc phỏng vấn Matan Grinberg, đồng sáng lập và CEO của Factory. Người hỏi là Kai Gill của Anthropic. Matan mở đầu: nghĩ lại cách làm cũ và tìm ra góc mới là việc rất "con người". Công cụ như Claude và Fable gánh phần việc tốn thời gian, để người tập trung vào những bước chuyển sáng tạo đó.
+
+[0:22](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=22s) Matan có lối đi lạ. Lớn lên ở Bay Area, nơi đâu cũng là startup, ông cố làm điều ngược lại và theo vật lý lý thuyết 12 năm. Năm 2023 ông đang làm nghiên cứu sinh về lý thuyết dây và lỗ đen mười chiều. Sau một buổi seminar về **program synthesis** (nay gọi là **code generation**, sinh code), ông bị cuốn vào. Ông kết luận: muốn giải các bài toán hay nhất của sinh code thì không ở lại đại học. Phải làm với các doanh nghiệp lớn, với codebase (kho mã) lộn xộn hàng chục năm tuổi, viết bằng nhiều ngôn ngữ như COBOL và Python.
+
+[1:48](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=108s) Sứ mệnh của Factory không đổi từ bản trình bày đầu tiên: **đưa sự tự chủ vào kỹ nghệ phần mềm**. Matan cho rằng kỹ sư phần mềm là những người giải quyết vấn đề hàng đầu, nhưng ở doanh nghiệp lớn họ thường không được dùng hết khả năng. Các agent viết code của Factory gọi là **Droids**. Hình dung đích đến là dark factory: droids làm việc 24/7. Lúc lập công ty, model chưa đủ sức cho việc này.
+
+## Lòng tin khi agent làm việc không ai nhìn
+
+[3:09](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=189s) **Vấn đề:** khi giao việc cho agent chạy nhiều ngày hay nhiều tuần, người dùng phải đổi thói quen. Họ không còn duyệt từng bước.
+
+**Cách tạo lòng tin:** cho người dùng thấy kết quả có ý nghĩa.
+
+**Ví dụ "nhà máy phần mềm"** trong video: hệ thống theo dõi các lần deploy. Nếu **completion rate** (tỷ lệ người dùng hoàn thành một luồng, giải nghĩa thêm) giảm sau một thay đổi thì hệ thống làm như sau. **Sandbox** trong sơ đồ là môi trường cách ly để thử an toàn.
+
+```mermaid
+flowchart LR
+    A["Tỷ lệ hoàn thành giảm sau deploy"] --> B["Tự dựng sandbox"]
+    B --> C["Kiểm tra vấn đề"]
+    C --> D["Tìm một cách sửa khả dĩ"]
+    D --> E["Báo cho lập trình viên kèm bản sửa đề xuất"]
+```
+
+Lưu ý: bước cuối là **báo cho người**, không phải tự đẩy bản sửa.
+
+Matan nhấn mạnh phải **tôn trọng trí tuệ của lập trình viên**. Họ hiểu việc kinh doanh của mình hơn Factory. Vì vậy hệ thống phải cho họ tự cấu hình và uốn nó theo tổ chức của mình.
+
+## Ví dụ: ngân hàng và code COBOL
+
+[4:09](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=249s) Ngân hàng thường tồn đọng rất nhiều code COBOL cũ cần cập nhật. Đa số kỹ sư thấy việc này chán và khổ.
+
+Một lần, droids làm cùng kỹ sư ngân hàng:
+
+| Lượt | Hệ thống làm gì | Công người bỏ ra |
+|---|---|---|
+| Lượt đầu | Vừa làm vừa **rút ra bài học**: "ngân hàng này làm việc theo cách này" | mức ban đầu |
+| Lượt sau | Dùng lại các bài học đó | **giảm 90%** |
+
+Matan gọi đó là khoảnh khắc kỳ diệu: kỹ sư thoát khỏi việc chuyển đổi code thủ công. Video không nói rõ bài học được lưu ở đâu, và 90% đo bằng gì.
+
+Ý chính: giá trị nằm ở việc **ghi lại quy ước riêng của tổ chức** để lần sau không phải dạy lại.
+
+## Vì sao dùng model mạnh nhất
+
+[5:00](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=300s) Ví von của Matan: CTO mà tự viết từng dòng code là dùng thời gian không hiệu quả. Hệ AI thiếu cấu trúc lập plan cũng vậy.
+
+Vì thế việc lập plan phức tạp và điều phối nhiều phần chuyển động được giao cho model hàng đầu (dòng Opus). Lợi ích lớn nhất là **giảm việc người phải giám sát**. Plan đáng tin tới mức đôi khi bạn có thể không xem nó, chỉ can thiệp ở các **corner case** (trường hợp góc hiếm gặp).
+
+Lưu ý (nhận xét thêm): đây là trải nghiệm của một công ty bán sản phẩm agent. Video không đưa số đo cho việc bỏ qua bước xem plan.
+
+## Khi giới hạn nguồn lực đổi khác
+
+[6:08](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=368s) Công ty nào cũng muốn ra 30 thứ nhưng nhân lực chỉ đủ làm 3 thứ một quý. Với agent tự chủ, Matan nói có thể ra tới 300. Nên hiểu đây là con số minh hoạ cho tham vọng, không phải số đo (nhận xét thêm).
+
+Khi đó câu hỏi cho con người là: **năng lực cốt lõi thật sự của mình là gì?** Các model như Opus và Fable gánh phần lớn việc từng ngốn thời gian, để người có chỗ nghĩ cách phục vụ khách tốt hơn.
+
+[7:12](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=432s) Quan hệ giữa Factory và Anthropic xoay quanh độ tin cậy và mục tiêu chung: mở khoá tiềm năng con người. Công cụ mạnh có thể làm người ta e ngại, nhưng nên nhìn vào lợi ích, ví dụ droids và Claude giúp nhau tốt lên. Ông đề cao đối tác coi các bài toán kỹ thuật AI là **chuyện của hôm nay**, không phải tương lai xa.
+
+## Ba vòng tròn đồng tâm: thứ cản dark factory
+
+[8:12](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=492s) Matan chia bài toán thành ba vòng lồng vào nhau:
+
+| Vòng | Là gì | Với một đội test (ví dụ thêm) |
+|---|---|---|
+| Trong cùng: **model** | Bộ não AI | Model Claude đang chọn |
+| Giữa: **harness** | Công cụ, chỉ dẫn, cơ chế đỡ quanh model | CLAUDE.md, skill, hook, lệnh chạy test |
+| Ngoài cùng: **quy trình công ty** | Cách tổ chức làm việc | Review, release, ai duyệt gì |
+
+**Điểm quan trọng:** model tiến nhanh tới mức model hiện tại làm được việc trước đây cần cả model lẫn một harness phức tạp. Nếu lười không đổi harness, harness của bạn sẽ bị vượt qua. Matan nói công ty phải sẵn sàng **nghĩ lại và thay giải pháp của mình hằng tháng**. Lưu ý (nhận xét thêm): đây là nhịp của một công ty sản phẩm AI; video không nói đội dùng agent nội bộ cần thay nhanh như vậy.
+
+## Lời khuyên cho người muốn khởi nghiệp
+
+[9:31](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=571s) Ai hỏi ông có nên lập công ty không, ông luôn trả lời "không". Vì nếu cần người khác gật đầu thì chưa nên. Hãy thật sự ám ảnh với một vấn đề không dứt ra được. Khi đó việc khó của xây công ty cũng thành vui.
+
+[10:00](https://www.youtube.com/watch?v=N6FkmdL0Lg0&t=600s) Khác với 50 năm trước, khi mơ làm phi hành gia là viển vông với đa số, nay cả những ý tưởng "điên" cũng khả thi hơn bao giờ hết. Hãy tìm chủ đề khiến bạn thao thức, nơi sự tò mò tự tuôn ra. Những thứ còn lại sẽ theo sau.
+
+## Tự kiểm tra
+
+1. Trong ví dụ deploy, hệ thống dừng ở đâu, và điều đó liên quan gì tới lòng tin?
+2. Vì sao lượt COBOL thứ hai cần ít công người hơn, trong khi việc vẫn là chuyển đổi code?
+3. Đội bạn có một prompt dài ép model làm từng bước nhỏ, viết từ nửa năm trước. Theo mô hình ba vòng tròn, nên làm gì?
+4. Con số "30 thành 300 thứ" nên hiểu thế nào?
+
+**Đáp án**
+
+1. Nó tìm ra bản sửa rồi báo cho lập trình viên. Người vẫn quyết. Kết quả có ích mà người còn kiểm soát thì lòng tin tăng dần.
+2. Lượt đầu hệ thống đã rút ra cách làm riêng của ngân hàng và dùng lại ở lượt sau.
+3. Thử lại xem model hiện tại còn cần các bước đó không. Bỏ hoặc thay phần đã thừa, vì harness cũ có thể bị model mới vượt qua.
+4. Là minh hoạ cho việc giới hạn nhân lực nới ra, không phải kết quả đo được.
+
+## Nhớ ba điều
+
+1. **Lòng tin đến từ kết quả thấy được**, và người dùng phải uốn được hệ thống theo cách của mình.
+2. **Ghi lại quy ước riêng** thì lần sau công người giảm mạnh.
+3. **Harness không đứng yên**: model mạnh lên thì phải xem lại lớp bọc.
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-10-13--OH1y7CjIew.md -->
+
+---
+video: "-OH1y7CjIew"
+video_title: "Coding on the go with Claude Code"
+published: "2026-10-13"
+collected: "2026-12-26"
+title: "Giao việc cho Claude Code chạy trên cloud và theo dõi bằng điện thoại"
+topics: ["headless-and-ci", "desktop-app"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=-OH1y7CjIew
+## Bạn sẽ học được gì
+
+- Hiểu **cloud session** (phiên Claude Code chạy trên máy ảo ở cloud) khác phiên chạy trên máy bạn thế nào, và khi nào nên dùng.
+- Kết nối GitHub, chọn **environment** (môi trường chạy), rồi mở một phiên.
+- Theo dõi, trả lời, review và tạo **pull request** (PR) ngay trên điện thoại.
+- Biết cái gì của máy bạn **không** đi theo lên cloud.
+
+Bạn cần biết git cơ bản (repo, branch, commit, push, pull request).
+
+## Cloud session là gì
+
+[0:00](https://www.youtube.com/watch?v=-OH1y7CjIew&t=0s) Vấn đề: với phiên chạy trên máy bạn, bạn gập laptop hoặc máy ngủ thì việc dừng theo. Cloud session giải quyết chuyện này. Claude chạy trong một **virtual machine** (VM, máy ảo) trên cloud.
+
+Cách hoạt động:
+
+1. Claude **clone** (tải một bản sao) repo GitHub của bạn vào máy ảo.
+2. Claude làm việc trên **một branch riêng**.
+3. Bạn đóng laptop, việc vẫn chạy.
+
+Về chi phí và giới hạn:
+
+- Phiên cloud **tính vào giới hạn gói** của bạn, giống hệt phiên local (phiên chạy trên máy bạn).
+- **Không tính thêm tiền** cho máy ảo.
+- Theo mô tả video, cloud session có trên các gói Pro, Max và Team.
+
+Bạn mở được phiên từ 5 nơi: app desktop, trình duyệt, terminal, app điện thoại, hoặc Slack.
+
+Trong demo, người trình bày giao việc "Fix newsletter email validation" trên laptop rồi gập máy. Mở app Claude trên điện thoại, Claude vẫn đang làm và còn hỏi lại: "Footer còn một form đăng ký thứ hai dùng cùng kiểm tra đó. Sửa cả hai không?"
+
+## Khi nào nên dùng
+
+[0:41](https://www.youtube.com/watch?v=-OH1y7CjIew&t=41s) Video nêu ba tình huống:
+
+| Tình huống | Ví dụ |
+|---|---|
+| Việc dài hơn thời gian bạn ngồi máy | **Refactor** (sắp xếp lại code) lớn hoặc **migration** (chuyển đổi nền tảng, phiên bản). Giao lúc hết giờ, sáng hôm sau xem kết quả |
+| Đang xa máy tính | Chợt có ý tưởng thì giao việc luôn |
+| Nhiều việc cùng lúc | Chạy vài phiên song song |
+
+Điểm đáng chú ý là tình huống thứ ba. Mỗi phiên có branch riêng, nên bạn không phải tự quản nhiều **worktree** (thư mục làm việc riêng cho từng branch) trên máy. Trong hình minh hoạ, một người dùng điện thoại quản ba phiên cùng lúc.
+
+## Chuẩn bị
+
+### Kết nối GitHub
+
+[1:10](https://www.youtube.com/watch?v=-OH1y7CjIew&t=70s) Claude cần quyền vào repo để clone code và tạo branch. Có hai bước, thiếu một là chưa xong:
+
+1. **Kết nối tài khoản GitHub:** bấm `Connect GitHub`, rồi `Authorize`.
+2. **Cài Claude GitHub App:** bấm `Install on GitHub`, chọn `All repositories` hoặc `Only select repositories`. Demo chọn `Only select repositories` và chỉ tick `acme/marketing-site`.
+
+Lưu ý: repo private **chỉ hiện trong Claude sau khi app được cấp quyền thấy nó**. Nếu không thấy repo khi mở phiên, hãy kiểm tra bước 2 (câu gợi ý này là suy ra từ lưu ý trên).
+
+### Environment
+
+[1:39](https://www.youtube.com/watch?v=-OH1y7CjIew&t=99s) Máy ảo cần đúng công cụ thì Claude mới build và test được. Mặc định, environment đã cài sẵn:
+
+| Loại | Có sẵn (theo màn hình) |
+|---|---|
+| Ngôn ngữ (runtime) | Python, Node.js, Go, Rust |
+| Công cụ build | pip, uv, npm, pnpm, Go modules, cargo |
+| Database | PostgreSQL, Redis |
+
+Nếu dự án cần thêm, bạn tạo environment riêng (`Add cloud environment`). Demo đặt tên là `frontend`. Bạn chỉnh được:
+
+- **Network access** (mức truy cập mạng). Màn hình đang chọn `Trusted`. Video không nói rõ mức này cho phép những gì.
+- **Secrets** (giá trị bí mật). Trên màn hình là ô `Network secrets`. Video không giải thích cách dùng ô này.
+- **Environment variables** (biến môi trường).
+- **Setup script**: script shell cài thêm thư viện phụ thuộc.
+
+Với gói Team và Enterprise, tổ chức có thể chạy cloud session trên hạ tầng của chính mình (**self-hosted**, đang ở mức beta).
+
+### Cái gì theo lên cloud, cái gì ở lại máy bạn
+
+[2:08](https://www.youtube.com/watch?v=-OH1y7CjIew&t=128s) Mỗi phiên bắt đầu bằng một **bản clone mới** của repo. Đây là điểm dễ bị bất ngờ nhất.
+
+| Có trên cloud | Chỉ có trên máy bạn |
+|---|---|
+| Code đã **commit và push** | Code chưa commit hoặc chưa push |
+| Project settings | Personal settings |
+| Project skills | Personal skills |
+| `CLAUDE.md` | Plugins cài ở máy |
+
+(Dòng đầu lấy từ lời nói trong video. Ba dòng sau lấy từ sơ đồ so sánh.)
+
+**Khi không nên dùng cloud:** việc cần cấu hình, công cụ hoặc môi trường riêng trên máy bạn. Khi đó hãy chạy Claude Code ở local.
+
+## Một vòng làm việc đầy đủ
+
+```mermaid
+flowchart LR
+    A["Mở phiên cloud"] --> B["Claude làm trên branch riêng"]
+    B --> C["Trả lời câu hỏi của Claude"]
+    C --> D["Review diff và để comment"]
+    D --> E["Tạo PR"]
+    E --> F["Claude theo dõi PR"]
+```
+
+### Mở phiên
+
+[2:31](https://www.youtube.com/watch?v=-OH1y7CjIew&t=151s) Trong app desktop, đổi `Local` thành `Cloud`, rồi chọn repo, environment (ví dụ `Default`) và branch xuất phát.
+
+Lỗi trong demo: form đăng ký newsletter của Acme, khi nhập email sai định dạng thì hiện "Something went wrong on our end. Please try again." Server bị lỗi thay vì form chặn lại. Claude được giao tìm nguyên nhân và sửa.
+
+### Điều khiển từ điện thoại
+
+[2:51](https://www.youtube.com/watch?v=-OH1y7CjIew&t=171s) Trong app Claude trên điện thoại, mở tab `Code`. Ở đó bạn:
+
+- xem các phiên đang chạy, kể cả phiên mở từ laptop;
+- thấy phiên nào đang `Waiting for you`;
+- trả lời câu hỏi hoặc đưa thêm chỉ dẫn;
+- giao một việc hoàn toàn mới.
+
+Trong demo, Claude đưa ba lựa chọn: `Fix both forms`, `Only the newsletter page`, `Other`. Người dùng chọn `Fix both forms`. Kết quả: cả hai form cùng gọi một hàm chung `isValidEmail`, nên địa chỉ thiếu đuôi tên miền bị chặn ngay ở form.
+
+Đừng nhầm với **Remote Control** (điều khiển từ xa một phiên đang chạy trên máy bạn):
+
+| | Máy tính của bạn |
+|---|---|
+| Cloud session | Tắt được |
+| Remote Control | Phải bật |
+
+### Review và tạo PR
+
+[3:19](https://www.youtube.com/watch?v=-OH1y7CjIew&t=199s) Claude làm xong, bạn xem **diff** (phần code thêm và xoá) ngay trên điện thoại. Demo có `Diff +9 -2`, gồm một file mới và hai file sửa.
+
+- Bạn comment được vào từng dòng. Comment được gửi cho Claude **cùng tin nhắn tiếp theo** của bạn. Demo comment "Trim the value first." (cắt khoảng trắng trước đã). Claude đáp đã xong: `isValidEmail` cắt khoảng trắng của giá trị trước khi kiểm tra.
+- Ưng ý thì bấm `Create PR`.
+- Sau đó bạn có thể nhờ Claude **watch** (theo dõi) PR. Khi một **check** (bước kiểm tra tự động) của **CI** (hệ thống build và test tự động) rớt, hoặc reviewer để comment, Claude xem và push bản sửa.
+
+### Kéo phiên về terminal
+
+[3:38](https://www.youtube.com/watch?v=-OH1y7CjIew&t=218s) Nếu thích làm trong terminal, bạn **teleport** (kéo phiên cloud về máy) bằng cờ `--teleport` kèm ID phiên. Terminal lần lượt kiểm tra phiên, tải lịch sử, lấy thông tin branch, checkout branch, rồi báo `Session resumed`. Bạn làm tiếp ở local từ đó.
+
+Cuối video, người trình bày giao thêm một việc cloud khác rồi gập laptop.
+
+## Làm theo
+
+1. Kết nối tài khoản GitHub và cài Claude GitHub App, chỉ chọn repo cần dùng.
+2. Commit và push mọi thứ Claude cần, kể cả `CLAUDE.md` và project skills.
+3. Trong app desktop, chọn `Cloud`, rồi chọn repo, environment và branch.
+4. Viết yêu cầu. Video không hiện nguyên văn prompt sửa lỗi email. Một prompt hiện ở cuối video để bạn tham khảo cách viết:
+
+   `Upgrade the site to the latest version of Next.js. Run the build and the tests, and fix whatever breaks.`
+
+   (Nâng lên Next.js mới nhất, chạy build và test, sửa những gì hỏng.)
+5. Mở app điện thoại, tab `Code`, trả lời khi phiên báo `Waiting for you`.
+6. Xem diff, comment vào dòng cần sửa, gửi tin nhắn.
+7. Bấm `Create PR`, rồi nhắn: `Watch this PR and fix any CI failures or review comments` (theo dõi PR, sửa CI rớt và comment review).
+8. Muốn làm tiếp trong terminal: `claude --teleport <session-id>`. Demo dùng `claude --teleport session_01K7dRq2XvBn4TMwc9ZpLs6H`.
+
+Màn hình cuối ghi địa chỉ tài liệu: `code.claude.com/docs/en/claude-code-on-the-web`.
+
+## Tự kiểm tra
+
+1. Bạn vừa sửa `CLAUDE.md` trên laptop nhưng chưa push, rồi mở cloud session. Claude có thấy bản sửa không?
+2. Bạn cần Claude điều khiển một công cụ chỉ cài trên máy bạn, và muốn xem tiến độ bằng điện thoại. Cloud session có hợp không? Video gợi ý gì?
+3. Vì sao chạy ba cloud session song song đỡ phiền hơn ba phiên local trên cùng một repo?
+4. Cloud session và Remote Control đều dùng được từ điện thoại. Bạn sắp tắt máy tính thì chọn cái nào?
+
+**Đáp án**
+
+1. Không. Phiên bắt đầu bằng bản clone mới từ GitHub, chỉ có những gì đã commit và push.
+2. Không hợp, vì công cụ local không theo lên cloud. Video khuyên chạy Claude Code ở local cho loại việc này. Để xem từ điện thoại, Remote Control là chế độ video nhắc tới, với điều kiện máy phải bật.
+3. Mỗi cloud session tự có máy ảo và branch riêng, bạn không phải quản nhiều worktree.
+4. Cloud session, vì nó chạy độc lập với máy bạn.
+
+## Nhớ ba điều
+
+1. **Cloud session chạy khi máy bạn tắt**, trên máy ảo riêng và branch riêng. Nó vẫn tính vào giới hạn gói.
+2. **Chỉ những gì đã commit và push mới theo lên.** Cấu hình, skill cá nhân và plugin ở máy thì không.
+3. **Vòng làm việc trọn vẹn có thể nằm trên điện thoại:** trả lời, xem diff, comment, tạo PR, nhờ theo dõi PR.
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-10-09-omihvjf0A2k.md -->
+
+---
+video: "omihvjf0A2k"
+video_title: "Getting started with Claude Code Projects"
+published: "2026-10-09"
+collected: "2026-12-26"
+title: "Claude Code Projects: giao một mục tiêu, Claude chia việc cho nhiều thread chạy song song"
+topics: ["subagents-and-orchestration", "headless-and-ci", "desktop-app"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=omihvjf0A2k
+## Bạn sẽ học được gì
+
+- **Project** trong Claude Code là gì, và khi nào nên dùng thay cho một phiên thường.
+- Cách tạo project, theo dõi và lái từng **thread** (luồng việc), duyệt **pull request**.
+- Cách dùng thư viện chung, kết nối Sentry (dịch vụ giám sát lỗi), hẹn lịch chạy định kỳ và ghi bộ nhớ cho project.
+- Cách giữ cho project không ngốn hết hạn mức gói quá nhanh.
+
+Bạn nên biết trước Git (branch, pull request) và **CI** (hệ thống tự chạy build và test mỗi khi code thay đổi).
+
+Theo phần mô tả video, Projects đang ở bản **beta** và được mở dần cho gói Pro và Max. Nếu chưa thấy tính năng này, có [danh sách chờ](https://claude.com/form/projects). Tài liệu chính thức ở [trang docs về Projects](https://code.claude.com/docs/en/claude-projects).
+
+## Project là gì
+
+[0:00](https://www.youtube.com/watch?v=omihvjf0A2k&t=0s) Vấn đề: một mục tiêu lớn gồm nhiều việc nhỏ. Nếu tự làm, bạn phải tự quản nhiều agent và nhiều **worktree** (bản làm việc riêng của repo, tức kho code).
+
+Project giải quyết bằng **một cuộc hội thoại liên tục**. Ở đó Claude làm **coordinator** (người điều phối). Bạn chỉ nêu mục tiêu. Claude chia mục tiêu thành các việc nhỏ và giao mỗi việc cho một **thread**.
+
+Mỗi thread có ba đặc điểm:
+
+- Nó là một phiên Claude Code riêng.
+- Nó chạy trên cloud, trên branch riêng.
+- Nó chạy song song với các thread khác.
+
+Vì chạy trên cloud nên việc vẫn tiến triển khi bạn gập laptop. Bạn xem trạng thái được trên điện thoại. Nếu một việc cần file hoặc công cụ trên máy bạn, bạn có thể bảo Claude chạy riêng thread đó trên máy bạn.
+
+```mermaid
+flowchart LR
+    U["Bạn"] <--> C["Coordinator"]
+    C --> T1["Thread 1 trên cloud"]
+    C --> T2["Thread 2 trên cloud"]
+    C --> T3["Thread chạy trên máy bạn (khi cần)"]
+```
+
+**Khi nào nên dùng:** mục tiêu lớn, cần nhiều phiên, hoặc trải trên nhiều repo. Video nêu hai ví dụ:
+
+- Đổi một **endpoint** (một địa chỉ API) trên cả ba repo API, web và mobile.
+- Chuyển khỏi một package đã **deprecated** (bị ngừng hỗ trợ).
+
+**Ví dụ xuyên suốt video:** trang marketing chậm dần. Lời nhờ đầu tiên là:
+
+```text
+Our Core Web Vitals for the marketing site have been dropping for a month: p75 LCP is 4.1s on mobile and CLS is 0.28, and users keep telling us navigation is slow. Investigate and fix.
+```
+
+Ý nghĩa: các chỉ số trải nghiệm web (Core Web Vitals) tụt cả tháng, người dùng kêu chuyển trang chậm, hãy điều tra và sửa. (Giải thích thêm: LCP là thời gian hiện ra khối nội dung lớn nhất, CLS đo mức bố cục bị nhảy, p75 là mức mà 75% lượt truy cập đạt được hoặc tốt hơn.)
+
+Claude trả lời "On it. I've broken your goal into smaller tasks, one thread for each." (đã chia mục tiêu thành việc nhỏ, mỗi việc một thread). Một số việc hiện trên màn hình: Client-side navigation, Optimize images, Cache the page content, Lazy-load scripts, Preload web fonts, Split the JS bundle, Reserve banner space, Compress static assets. Màn hình ghi "Working on 11 things for you", tức 11 việc đang chạy. Đây là dữ liệu trong demo, đừng coi là kết quả bạn sẽ đạt.
+
+## Tạo project
+
+[0:59](https://www.youtube.com/watch?v=omihvjf0A2k&t=59s) Bạn tạo project trong app Claude Code (desktop hoặc web), tab **Projects**. Có ba thứ quyết định phạm vi của project:
+
+| Trường | Ý nghĩa | Ví dụ trong video |
+|---|---|---|
+| Name | Tên project | `Site Performance` |
+| Goal | Mục tiêu Claude phải đạt | `Get the marketing site's p75 LCP under 2.5s and CLS under 0.1 on mobile and desktop` |
+| Context (tuỳ chọn) | Repo hoặc thư mục liên quan | `acme/marketing-site`, `acme/design-system`, `acme/api` |
+
+Hãy để ý: Goal là một đích **đo được**, có con số và phạm vi (cả mobile lẫn desktop).
+
+Tạo xong, bạn vào khung hội thoại với coordinator. Lời chào của nó giải thích vai trò: nó hoặc trả lời bạn ngay, hoặc mở thread để làm song song. Bạn có ba cách bắt đầu:
+
+1. Chọn một gợi ý có sẵn, ví dụ:
+   - `Set up this project from my recent work` (dựng project từ việc gần đây của bạn).
+   - `Read acme/marketing-site and propose next steps` (đọc repo và đề xuất bước tiếp).
+   - `Check that acme/marketing-site can build and run in this project` (kiểm repo build và chạy được trong project).
+   - `Build the next feature in acme/marketing-site` (làm tính năng tiếp theo).
+2. Hỏi một câu ngắn.
+3. Đưa một danh sách việc, kèm số đo và phản hồi để định hướng điều tra.
+
+## Theo dõi và lái thread
+
+[1:51](https://www.youtube.com/watch?v=omihvjf0A2k&t=111s) Phần lớn thời gian bạn cứ để thread tự chạy. Khi cần, bạn bấm vào thẻ của việc đó. Màn hình mở khung chính và hoạt động của thread cạnh nhau.
+
+Trong thread bạn có thể:
+
+- Xem chi tiết Claude đang làm gì.
+- **Steer** (lái): gõ thêm chỉ dẫn vào ô `Steer this thread...`.
+- Bấm `Stop` để dừng.
+
+Ví dụ thread "Optimize images". Nó báo ảnh hero (ảnh lớn đầu trang) `public/hero.jpg` nặng 2,8 MB, kích thước 2880 x 1620, nhưng không bao giờ hiển thị rộng quá 1440 px. Ngoài ra có 34 thẻ `<img>` nằm trong 11 component, không thẻ nào khai báo width hay height. Kế hoạch của nó:
+
+1. Chuyển ảnh hero sang `next/image`, phục vụ định dạng AVIF, dự phòng WebP.
+2. Đổi các thẻ còn lại theo từng component, đọc kích thước từ chính file ảnh.
+3. Chạy build và so LCP, CLS trước và sau.
+
+Câu chỉ dẫn thêm xuất hiện trong thread này là `Keep the hero as a priority image.` (giữ ảnh hero ở mức ưu tiên tải).
+
+Tab **Threads** gom riêng nhóm **Waiting on you** (đang chờ bạn). Đó là các việc bị chặn hoặc cần bạn quyết. Trong demo, thread "Cache the page content" bị chặn với câu hỏi `How fast should a published edit show?` (bản sửa đã đăng cần hiện ra nhanh cỡ nào?). Đây là quyết định nghiệp vụ, nên Claude hỏi chứ không tự chọn (nhận xét thêm).
+
+## Duyệt pull request
+
+[2:05](https://www.youtube.com/watch?v=omihvjf0A2k&t=125s) Việc nào có sửa code, chẳng hạn sửa bug, thì thread tự mở **pull request** (PR) khi xong.
+
+Mở PR chưa phải là hết. Thread tiếp tục canh PR đó:
+
+- CI fail thì nó đẩy bản sửa.
+- Có review comment thì nó xử lý.
+
+Để xem tất cả PR và trạng thái (ví dụ check đã pass), mở tab **Pull requests** trong phần **Overview**. Cạnh việc đã xong có nút `Review PR` và `Merge it`. Muốn merge, bạn có thể chỉ cần gõ `Merge it` trong khung chat. Demo trả lời `Merged. #482 is on main.` (PR #482 đã vào main).
+
+Video không nói rõ việc merge này có bị chặn bởi quy tắc bảo vệ branch hay bước xác nhận nào không.
+
+## Artifact và thư viện chung
+
+[2:29](https://www.youtube.com/watch?v=omihvjf0A2k&t=149s) **Artifact** là tài liệu hoặc bản tóm tắt do Claude tạo ra. Ví dụ sau khi merge các bản sửa, bạn gõ:
+
+```text
+Write a post-mortem of the performance work.
+```
+
+Claude mở một thread riêng để viết **post-mortem** (báo cáo nhìn lại) từ kết quả của ba thread trước. Tài liệu trong demo tên `Site Performance: post-mortem`, có biểu đồ và số liệu về LCP mobile, LCP desktop và CLS.
+
+Artifact nằm ở tab **Library**. Hãy coi Library là **thư mục dùng chung** của project:
+
+- Chứa artifact do Claude tạo.
+- Chứa file bạn tự thêm vào, ví dụ bản đặc tả thiết kế.
+- Mọi thread đều đọc được. Lần sau làm về hiệu năng, Claude có thể cập nhật tiếp báo cáo cũ.
+
+## Kết nối dịch vụ ngoài
+
+[2:57](https://www.youtube.com/watch?v=omihvjf0A2k&t=177s) Nếu chỉ dựa vào số liệu bạn dán vào chat, Claude chỉ thấy một lát cắt cũ. Kết nối project với dịch vụ giám sát thì Claude tự đọc được số đo của người dùng thật và log lỗi.
+
+Demo mở mục **Connectors** (các kết nối), tìm `sentry` và chọn **Sentry**.
+
+## Routine: việc lặp theo lịch
+
+[3:05](https://www.youtube.com/watch?v=omihvjf0A2k&t=185s) **Routine** là việc bạn hẹn cho Claude làm định kỳ. Trên màn hình, tính năng này ghi là **Research preview** (bản xem trước để thử nghiệm). Lời nhờ trong demo:
+
+```text
+Every day at 5pm, pull the marketing site's Core Web Vitals and error logs from Sentry, and if anything regressed, investigate and fix the issue.
+```
+
+Ý nghĩa: 5 giờ chiều mỗi ngày, lấy số đo và log lỗi từ Sentry, có gì **regression** (thụt lùi) thì điều tra và sửa.
+
+Khi phát hiện regression, Claude tự mở thread điều tra và mở **draft pull request** (PR nháp) để bạn duyệt. Lần sau vào project, bạn thấy nó đang chờ. Demo cho ví dụ: trang `/pricing` bị LCP regression, nguyên nhân là một file PNG 1,9 MB, kèm câu hỏi có mở PR không và nút `View thread`.
+
+Lưu ý: câu xác nhận nói lượt chạy sẽ mở PR nháp, còn thông báo ví dụ lại hỏi "Open a pull request?". Video không nói rõ khi nào nó hỏi trước, khi nào tự mở.
+
+## Quản lý chi phí
+
+[3:18](https://www.youtube.com/watch?v=omihvjf0A2k&t=198s) **Cảnh báo quan trọng:** mỗi thread là một phiên Claude Code đầy đủ. Chạy nhiều thread cùng lúc sẽ tiêu hạn mức gói nhanh hơn một phiên đơn.
+
+Bạn chỉnh ở phần cài đặt của project, mục **General**, gồm model và **effort** (mức suy nghĩ của model). Màn hình demo hiện các mục sau:
+
+| Mục | Giá trị hiện trên màn hình | Lời khuyên của video |
+|---|---|---|
+| Coordinator model | `Opus 5.5` | Không nói riêng |
+| Coordinator effort | `Default (Low)` | Giữ Low. Nó chủ yếu chia việc, tăng effort không cho kết quả tốt hơn đáng kể |
+| Thread model | `Default (Opus 5.5)` | Cân nhắc đặt mặc định model nhỏ hơn, ví dụ `Sonnet 5.5` |
+| Thread effort | `Default (Medium)` | Không nói riêng |
+
+Lý do đặt model nhỏ làm mặc định: việc của mỗi thread đã được khoanh phạm vi rõ. Gặp việc lớn, phức tạp thì chuyển riêng thread đó sang model lớn hơn như Opus.
+
+## Dặn Claude cách làm việc
+
+[3:56](https://www.youtube.com/watch?v=omihvjf0A2k&t=236s) Bạn có thể đặt ràng buộc bằng lời ngay trong chat: số thread chạy cùng lúc, tần suất báo cáo, có phải trình kế hoạch trước không. Câu trong demo:
+
+```text
+Run at most 5 threads at a time, give regular status updates, and show me the plan before you start.
+```
+
+Ý nghĩa: tối đa 5 thread, báo trạng thái đều đặn, cho xem kế hoạch trước khi bắt đầu.
+
+## Bộ nhớ của project
+
+[4:07](https://www.youtube.com/watch?v=omihvjf0A2k&t=247s) Các thread **dùng chung bộ nhớ**. Nhờ vậy bạn không phải dặn lại từng thread. Trong cài đặt, mục **Memory** có hai phần:
+
+| Phần | Ai viết | Dùng để làm gì |
+|---|---|---|
+| **Project instructions** | Bạn | Giống `CLAUDE.md`: chỉ dẫn và quy tắc mà mọi thread mới đọc và làm theo |
+| **Auto memory** (`MEMORY.md`) | Được cập nhật tự động | Bộ nhớ của project, gồm các file memory |
+
+Bạn có thể bảo Claude ghi nhớ một sở thích cho các thread sau. Bạn cũng có thể bảo nó sửa hoặc xoá, hoặc tự chỉnh trong cài đặt.
+
+Video chốt lại ba bước: đưa Claude mục tiêu, để nó chia thành thread, rồi ghé vào khi nó cần bạn.
+
+## Làm theo
+
+1. Mở app Claude Code (desktop hoặc web), vào **Projects**, chọn **New project**.
+2. Điền **Name** và một **Goal** đo được. Thêm repo ở **Context**. Bấm **Create project**.
+3. Trước khi cho làm, gõ ràng buộc: `Run at most 5 threads at a time, give regular status updates, and show me the plan before you start.`
+4. Vào cài đặt **General**: giữ coordinator effort ở Low, cân nhắc đặt thread model là `Sonnet 5.5`.
+5. Nêu vấn đề kèm số đo, hoặc chọn một gợi ý như `Read <repo> and propose next steps` (thay `<repo>` bằng repo của bạn).
+6. Vào tab **Threads**, xử lý nhóm **Waiting on you** trước. Cần chỉnh hướng thì gõ vào ô `Steer this thread...`.
+7. Vào **Pull requests** để duyệt. Đồng ý thì bấm `Merge it` hoặc gõ câu đó trong chat.
+8. Nhờ viết báo cáo, ví dụ `Write a post-mortem of the performance work.`, rồi tìm nó trong **Library**.
+9. Nếu cần canh định kỳ: kết nối Sentry ở **Connectors**, rồi nhờ Claude đặt routine hằng ngày như ví dụ ở trên.
+10. Ghi các quy tắc lâu dài vào **Memory**.
+
+## Tự kiểm tra
+
+1. Thread khác gì so với việc bạn tự làm tuần tự trong một phiên? Nêu ít nhất hai điểm.
+2. Project đang tiêu hạn mức quá nhanh. Bạn chỉnh những gì, và vì sao không tăng effort của coordinator?
+3. Bạn muốn thread nào sau này cũng tuân quy tắc "chọn phần tử bằng accessibility id". Đặt quy tắc ở đâu?
+4. Routine 5 giờ chiều phát hiện regression. Bạn kỳ vọng thấy gì, và việc gì vẫn thuộc về bạn?
+
+**Đáp án**
+
+1. Thread là phiên riêng, chạy trên branch riêng, song song với thread khác, và tiếp tục chạy trên cloud khi bạn gập máy.
+2. Đặt thread model nhỏ hơn làm mặc định, giới hạn số thread chạy cùng lúc, giữ coordinator ở Low. Coordinator chủ yếu chia việc nên effort cao không giúp đáng kể.
+3. Trong **Project instructions** ở mục Memory, hoặc bảo Claude ghi nhớ cho các thread sau.
+4. Một thread điều tra và một PR nháp (hoặc câu hỏi có mở PR không) đang chờ. Bạn vẫn phải đọc, duyệt và quyết định merge.
+
+## Nhớ ba điều
+
+1. **Một project là một cuộc hội thoại điều phối**, mỗi việc là một thread riêng chạy song song.
+2. **Mỗi thread là một phiên đầy đủ**, nên để ý hạn mức: coordinator effort Low, thread model nhỏ, giới hạn số thread.
+3. **Việc của bạn là quyết định:** xem Waiting on you, duyệt PR, và ghi quy tắc vào bộ nhớ.
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-10-05-yUuFvL1lK4k.md -->
+
+---
+video: "yUuFvL1lK4k"
+video_title: "Mods in Claude Code: change how Claude Code works"
+published: "2026-10-05"
+collected: "2026-12-26"
+title: "Viết mod cho Claude Code: đổi giao diện, prompt và tool call bằng code TypeScript"
+topics: ["hooks", "plugins-and-distribution", "desktop-app"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=yUuFvL1lK4k
+## Bạn sẽ học được gì
+
+- **Mod** trong Claude Code là gì và làm được những gì.
+- Cấu trúc file của một mod, và ba tham số `$`, `e`, `next` của mỗi hàm xử lý.
+- Nạp mod trong terminal và trong app desktop, sửa code là mod tự nạp lại.
+- Dựng một mod che địa chỉ email, và hiểu giới hạn của nó: chỉ che phần hiển thị của câu trả lời.
+
+Bạn nên biết TypeScript cơ bản. Biết khái niệm **middleware** (lớp xử lý chen giữa yêu cầu và kết quả) thì càng dễ.
+
+## Mod là gì
+
+[0:00](https://www.youtube.com/watch?v=yUuFvL1lK4k&t=0s) Vấn đề: bạn muốn Claude Code hiển thị hoặc cư xử khác đi, ngoài những gì nó cho sẵn.
+
+**Mod** là các hàm do bạn viết, chạy bên trong Claude Code và đổi chính cách nó hoạt động. Theo video, mod có thể:
+
+- Đổi những gì Claude Code **render** (vẽ ra màn hình).
+- Đổi nội dung đi vào prompt.
+- Chặn và can thiệp **tool call** (lệnh model gọi công cụ).
+- Thêm thành phần giao diện mới, **skill** (gói hướng dẫn Claude nạp khi cần) và **slash command** (lệnh gõ bằng dấu `/`).
+
+Lydia của Anthropic cho xem ba mod cô đã làm:
+
+| Mod | Làm gì |
+|---|---|
+| Context bar (`/context-bar`) | Thanh hiện ngay trên ô prompt, cho thấy **context window** (tổng số token model nhìn thấy) đang dùng bao nhiêu, chia theo phần |
+| Agents panel (`/agents-panel`) | Khung bên cạnh liệt kê các agent của project, bấm một lần là chạy |
+| Che email | Ẩn địa chỉ email trong câu trả lời của Claude, rê chuột vào mới hiện |
+
+## Cấu trúc một mod
+
+[0:37](https://www.youtube.com/watch?v=yUuFvL1lK4k&t=37s) Mod **là một plugin** (gói mở rộng cài thêm vào Claude Code). Nó có `plugin.json` và `hooks.json` như plugin thường. Điểm khác duy nhất: `hooks.json` có thêm khoá `modules`, là một mảng trỏ tới file TypeScript.
+
+```json
+"modules": ["./register.tsx"]
+```
+
+File `register.tsx` export một hàm `register`. Trong đó bạn đăng ký hàm xử lý cho các sự kiện bên trong Claude Code:
+
+```ts
+export const register: Register = on => {
+  on('ui.render', ...)
+```
+
+Các sự kiện hiện trên màn hình:
+
+| Sự kiện | Hiểu theo tên gọi (video không giải thích từng cái) |
+|---|---|
+| `ui.render` | Lúc vẽ giao diện |
+| `ui.press` | Lúc người dùng bấm vào thành phần giao diện |
+| `prompt.submit` | Lúc gửi prompt |
+| `session.start` | Lúc bắt đầu phiên |
+| `engine.create` | Video không nói rõ |
+
+Video ví cách này giống **Express** (một web framework): đó chính là middleware đặt sẵn trong Claude Code.
+
+## Ba tham số: `$`, `e`, `next`
+
+[1:10](https://www.youtube.com/watch?v=yUuFvL1lK4k&t=70s) Mọi hàm xử lý sự kiện đều nhận ba tham số:
+
+| Tham số | Là gì | Dùng để làm gì |
+|---|---|---|
+| `$` | Cửa để nói ngược lại với Claude Code | Vẽ giao diện, gọi model, đọc file |
+| `e` | Dữ liệu của sự kiện đang xảy ra | Đọc hoặc sửa dữ liệu |
+| `next` | Hàm chuyển tiếp | Đưa dữ liệu (có thể đã sửa) cho phần xử lý mặc định của Claude Code |
+
+Quy tắc quan trọng nhất:
+
+- **Gọi `next`:** Claude Code tiếp tục xử lý như bình thường, với dữ liệu bạn chuyển cho nó.
+- **Không gọi `next` mà trả về kết quả riêng:** bạn **thay thế** hẳn cách xử lý mặc định.
+
+```mermaid
+flowchart LR
+    A["Sự kiện trong Claude Code"] --> B["Hàm của mod: $, e, next"]
+    B -->|"gọi next"| C["Xử lý mặc định"]
+    B -->|"trả về kết quả riêng"| D["Kết quả của mod thay thế"]
+```
+
+Ví dụ trên màn hình, có vẻ lấy từ mod context bar, gồm lấy số liệu sử dụng của phiên rồi vẽ khung:
+
+```tsx
+async ($, e, next) => {
+  const context: ctx = await $.session.usage()
+  const ui = $.ui.resolve(e)
+  return (
+    <Box flexDirection="column" borderStyle="round" paddingX={1}>
+```
+
+- `$.session.usage()` lấy số liệu sử dụng của phiên (hiểu theo tên gọi).
+- `$.ui.resolve(e)` được dùng để dựng giao diện riêng cho sự kiện đó.
+- Phần `return` dựng giao diện bằng **JSX** (cú pháp viết giao diện giống HTML trong TypeScript), ở đây là khung bo tròn xếp dọc.
+
+Đây là đoạn trích chưa đầy đủ, không chạy được nếu chỉ chép nguyên.
+
+## Nạp mod và tự nạp lại
+
+[2:02](https://www.youtube.com/watch?v=yUuFvL1lK4k&t=122s) Có hai cách nạp mod:
+
+| Nơi dùng | Cách làm |
+|---|---|
+| Terminal | Thêm cờ (flag) `--plugin-dir` trỏ vào thư mục mod khi mở Claude Code |
+| App desktop (không nhận cờ) | Khai báo thư mục trong file `settings.json` toàn cục |
+
+Lệnh cho terminal:
+
+```bash
+claude --plugin-dir mods/context-bar
+```
+
+Hai dòng hiện trong `settings.json` cho app desktop:
+
+```json
+"CLAUDE_CODE_PLUGIN_DIRS": "~/code/my-app/mods"
+"CLAUDE_CODE_PLUGIN_DIR_WATCH": "1"
+```
+
+Đây là các **biến môi trường** (giá trị cấu hình mà chương trình đọc khi chạy). Video không nói rõ chúng phải đặt dưới khoá nào trong file. Video cũng không giải thích biến thứ hai; theo tên gọi thì nó bật việc theo dõi thư mục.
+
+Thư mục mod được **theo dõi**. Bạn lưu file TSX, phiên đang mở nhận thay đổi ngay, không phải khởi động lại. Màn hình báo `context-bar: Reloaded (1 hook: ui.render)`.
+
+## Dựng mod che email
+
+[2:16](https://www.youtube.com/watch?v=yUuFvL1lK4k&t=136s) Mục tiêu của Lydia: Claude trả lời có email thì màn hình che nó đi, rê chuột vào mới thấy.
+
+Cách mod làm việc:
+
+1. Móc vào `ui.render`, chỉ cho thành phần `AssistantMessage` (câu trả lời của Claude).
+2. Lấy chữ từ `e.props.text`.
+3. Tìm các đoạn khớp mẫu email.
+4. Dùng `$.ui.resolve()` dựng giao diện che email, hiện ra khi rê chuột.
+5. **Trả về** giao diện đó thay vì gọi `next`, nên Claude Code vẽ bản của bạn.
+
+Hai dòng cốt lõi:
+
+```ts
+on('ui.render', { component: 'AssistantMessage' }, ($, e, next) => {
+  const emails = e.props.text.match(EMAIL)
+```
+
+`EMAIL` là mẫu **regex** (biểu thức tìm chuỗi) cho email. Video không cho thấy rõ mẫu đó và phần code còn lại.
+
+### Giới hạn phải nhớ: chỉ đổi phần hiển thị
+
+Mod này **chỉ đổi cách hiển thị câu trả lời**. Email thật vẫn nằm trong context của model và vẫn được dùng khi chạy tool. Demo chứng minh:
+
+| Bạn gõ | Bạn thấy | Thực tế phía sau |
+|---|---|---|
+| `what's Sam's email?` | Câu `Sam's email is sam@example.com`, phần email bị che | Model có email thật |
+| `write Sam a short thank-you message` | Dòng `Ran open "mailto:sam@example.com?subject=Thank..."`, email không che | Tool nhận email thật |
+
+Vậy đây **không phải** công cụ bảo vệ dữ liệu trước model. Nó cũng không che mọi chỗ trên màn hình: dòng tool call ở hàng thứ hai vẫn hiện email.
+
+### Sandbox và phát hành
+
+- Mod chỉ thấy những sự kiện mà Claude Code cho thấy.
+- Mod chạy trong **sandbox** (hộp cách ly) riêng, mọi việc đều đi qua object `$`.
+- Video không nói rõ sandbox cấm cụ thể những gì.
+- Muốn chia sẻ, bạn đưa mod lên **marketplace** plugin (kho để người khác tìm và cài, khai báo bằng `marketplace.json`). Người khác cài bằng lệnh:
+
+```text
+/plugin install hide-email@my-mods
+```
+
+Ở đây `hide-email` là tên mod, `my-mods` là tên marketplace.
+
+Muốn đọc thêm, phần mô tả video dẫn tới bài [Getting started with Claude Code mods](https://claude.dev/blog/getting-started-with-claude-code-mods/).
+
+## Làm theo
+
+1. Tạo một thư mục mod, ví dụ `mods/hide-email`, gồm `plugin.json`, `hooks.json` và `register.tsx`. Video không cho xem toàn bộ nội dung hai file JSON.
+2. Trong `hooks.json`, thêm `"modules": ["./register.tsx"]`.
+3. Trong `register.tsx`, viết `export const register: Register = on => {` và đăng ký `on('ui.render', { component: 'AssistantMessage' }, ($, e, next) => {`.
+4. Trong hàm, lấy `e.props.text`, tìm email bằng regex, dựng giao diện che qua `$.ui.resolve(e)` và trả về nó.
+5. Chạy `claude --plugin-dir mods/hide-email`.
+6. Gõ `what's Sam's email?` với một email giả trong project, rồi rê chuột vào chỗ bị che.
+7. Sửa code, lưu lại, xem phiên có báo `Reloaded` không.
+8. Khi muốn chia sẻ, đưa vào marketplace và cài bằng `/plugin install <tên-mod>@<tên-marketplace>`.
+
+Video không nói rõ phiên bản Claude Code tối thiểu để dùng mod.
+
+## Tự kiểm tra
+
+1. Một mod khác plugin thường ở điểm nào trong cấu trúc file?
+2. Bạn viết hàm cho `ui.render` nhưng muốn các câu trả lời không có email hiển thị như mặc định. Bạn làm gì?
+3. Đồng nghiệp nói: "Đã cài mod che email nên model không thấy email khách hàng nữa." Đúng hay sai? Vì sao?
+4. Bạn dùng app desktop và muốn nạp mod. Vì sao không dùng được `--plugin-dir`, và làm thế nào?
+
+**Đáp án**
+
+1. `hooks.json` có thêm khoá `modules` trỏ tới file TypeScript chứa các hàm xử lý.
+2. Khi không tìm thấy email, gọi `next` để Claude Code xử lý như thường. Chỉ trả về giao diện riêng khi có email.
+3. Sai. Mod chỉ đổi phần hiển thị. Email thật vẫn ở trong context của model và vẫn đi vào tool call.
+4. App desktop không nhận cờ. Bạn khai báo thư mục bằng `CLAUDE_CODE_PLUGIN_DIRS` trong `settings.json` toàn cục.
+
+## Nhớ ba điều
+
+1. **Mod là plugin có thêm `modules`** trỏ tới code TypeScript chạy bên trong Claude Code.
+2. **Gọi `next` là đi tiếp, trả về kết quả riêng là thay thế.**
+3. **Đổi hiển thị không phải là giấu dữ liệu:** model và tool vẫn thấy giá trị thật.
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-09-25-mQZB0l-rhxE.md -->
+
+---
+video: "mQZB0l-rhxE"
+video_title: "Building verification loops in Claude Code"
+published: "2026-09-25"
+collected: "2026-12-26"
+title: "Dạy Claude Code tự kiểm tra việc của mình bằng skill verify"
+topics: ["verification-and-review", "skills", "testing-and-qa"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=mQZB0l-rhxE
+## Bạn sẽ học được gì
+
+- Hiểu vì sao test, type check và linter pass vẫn chưa chứng minh thay đổi làm đúng ý bạn.
+- Dùng `/verify` để ghi các bước kiểm tra tay thành một **skill** (bộ hướng dẫn đóng gói cho Claude) trong repo.
+- Viết tiêu chí đo được để Claude tự kiểm, tự sửa và đưa bằng chứng.
+
+Bạn chỉ cần đã dùng Claude Code và biết QA thủ công là gì. Người trình bày trong video là Delba de Oliveira.
+
+## Một phần của bước verify đang là bạn
+
+[0:00](https://www.youtube.com/watch?v=mQZB0l-rhxE&t=0s) Với mỗi prompt, Claude Code chạy một **agentic loop** (vòng lặp của agent):
+
+```mermaid
+flowchart LR
+    A["Prompt"] --> B["Gather context: thu thập thông tin"]
+    B --> C["Take action: hành động"]
+    C --> D["Verify results: kiểm tra kết quả"]
+    D --> E["Response: trả lời"]
+```
+
+Hiện nay, một phần của bước **verify** (kiểm tra) do chính bạn làm. Bạn mở trình duyệt, bấm thử, đọc console log, rồi quay lại bảo Claude sửa.
+
+Ý của video: phần đó không nhất thiết phải là bạn. Bạn có thể giao nó cho Claude.
+
+## Giao việc kiểm tra tay cho Claude
+
+[0:20](https://www.youtube.com/watch?v=mQZB0l-rhxE&t=20s) Claude vốn đã tự kiểm theo những gì có sẵn trong codebase: **unit test**, **type check** và **linter**. Khi chúng fail, Claude tự sửa.
+
+Nhưng pass hết các thứ đó **không chứng minh** thay đổi làm đúng điều bạn muốn, cả về chức năng lẫn giao diện. Khoảng trống đó là **manual QA** (kiểm thử tay):
+
+| Loại ứng dụng | Bạn đang làm tay | Công cụ Claude có thể dùng |
+|---|---|---|
+| Web app | Mở trang, bấm thử, xem console | Trình duyệt |
+| Back end | Gọi một endpoint, đọc response | Terminal |
+| Mobile app | Chạm qua các màn hình trên simulator | iOS Simulator |
+
+Điều kiện là bạn phải **codify** các bước đó (viết thành quy trình) ngay trong project.
+
+**Demo trên iOS.** Yêu cầu là: `Add a quantity stepper to each item on the order screen.` (thêm bộ tăng giảm số lượng cho từng món ở màn hình đặt hàng).
+
+1. Claude sửa `OrderView.swift`, rồi chạy các bước verify của project trên simulator.
+2. Claude tăng số lượng lên 2. Tổng tiền vẫn là $4.50, đáng lẽ phải là $9.00.
+3. Claude tìm ra nguyên nhân: code cộng giá mà không nhân số lượng.
+4. Claude sửa một dòng, chạy lại các bước, và tổng tiền đúng là $9.00.
+
+Lỗi này là lỗi logic nghiệp vụ. Nó lộ ra vì Claude thật sự thao tác trên app rồi đọc kết quả.
+
+## Viết các bước kiểm tra thành skill
+
+[1:01](https://www.youtube.com/watch?v=mQZB0l-rhxE&t=61s) Video khuyên bắt đầu từ skill `/verify` có sẵn trong Claude Code. Mô tả của nó trên màn hình:
+
+> Verify that a code change actually does what it's supposed to by exercising it end-to-end and observing behavior. Bootstraps this repo's project verify skill if none exists yet.
+
+Nghĩa là: nó kiểm một thay đổi bằng cách chạy thử **end-to-end** (từ đầu đến cuối) và quan sát hành vi. Nếu repo chưa có skill verify riêng, nó tạo ra một cái.
+
+Trong lần chạy đầu ở demo, Claude chạy project, thử giao diện, rồi lưu các bước đã làm được vào `.claude/skills/verify/SKILL.md`. Nội dung chính:
+
+```text
+name: verify
+description: Run the Acme Coffee site and check the change in the browser.
+
+1. Launch: run `npm run dev` and open http://localhost:5173.
+2. Check the console: zero new errors or warnings.
+3. Click through the change and confirm the new state.
+```
+
+**Skill được sinh ra chỉ là điểm bắt đầu.** Bạn nên mở rộng những gì Claude phải kiểm. Trong video, người dùng thêm một bước đo hiệu năng qua **MCP server** Chrome DevTools (MCP là giao thức nối Claude với công cụ ngoài):
+
+```text
+4. Run a performance trace through the Chrome DevTools MCP.
+```
+
+Mục đích là đo **CLS** (Cumulative Layout Shift, độ xê dịch bố cục khi trang đang tải). Hãy hình dung (ví dụ thêm): bạn sắp bấm một nút thì một banner hiện ra muộn, đẩy nút xuống dưới.
+
+Người dùng cũng thêm ba luật về khi nào và làm thế nào:
+
+| Luật | Ý nghĩa |
+|---|---|
+| `run after any UI change` | Tự chạy sau mọi thay đổi giao diện |
+| `fix and re-run on failure` | Fail thì sửa rồi chạy lại |
+| `use a screenshot or score as proof` | Đưa ảnh chụp hoặc điểm số làm bằng chứng |
+
+Nguyên tắc quan trọng: **tiêu chí càng đo được, Claude càng dễ biết pass hay fail.** So sánh (ví dụ thêm): "trang trông ổn" là mơ hồ, còn "CLS không quá 0.1 và console không có lỗi mới" thì rõ.
+
+Video không nói rõ cách cài MCP server Chrome DevTools.
+
+## Vòng lặp verify khi chạy thật
+
+[1:50](https://www.youtube.com/watch?v=mQZB0l-rhxE&t=110s) Yêu cầu mới là: `Add a Like button to the journal post.` (thêm nút Like vào bài viết). Người dùng không nhắc gì đến việc kiểm tra.
+
+1. Claude sửa file.
+2. Vì đây là thay đổi giao diện, Claude tự chạy `/verify`.
+3. Claude mở trình duyệt tích hợp, bấm nút Like và chụp màn hình.
+4. Performance trace báo CLS là **0.19**, vượt ngưỡng 0.1.
+5. Claude tìm ra nguyên nhân: banner vận chuyển (*shipping banner*) hiện muộn và đẩy trang xuống.
+6. Claude sửa `styles.css`, chạy lại trace. CLS từ 0.19 xuống **0.00**.
+7. Claude báo cáo: nút Like nằm dưới tiêu đề (`index.html:24`), bấm vào thì đổi trạng thái, console không lỗi, có ảnh chụp cả hai trạng thái.
+
+Lỗi nằm ở banner, không phải ở hành vi của nút Like. Một test chỉ kiểm "bấm Like thì đổi trạng thái" sẽ không thấy lỗi này.
+
+## Nên viết gì tiếp theo
+
+[2:38](https://www.youtube.com/watch?v=mQZB0l-rhxE&t=158s) Khi Claude tự kiểm được việc của mình:
+
+- Nó tự đi được xa hơn.
+- Kết quả tốt hơn.
+- Bạn và nó ít phải qua lại hơn.
+
+Quy tắc để nhớ: mỗi khi bạn thấy mình kiểm tay một thứ rồi bảo Claude sửa, hãy hỏi "có gì để Claude tự đo theo không?". Nếu có, viết nó thành skill. Video gợi ý ba thứ:
+
+- **Performance budget** (ngân sách hiệu năng: ngưỡng không được vượt).
+- **Accessibility checklist** (danh sách kiểm khả năng tiếp cận).
+- Luật của **design system** (bộ quy chuẩn thiết kế) của bạn.
+
+Tài liệu chính thức kèm theo video: [chạy và verify app bằng skill](https://code.claude.com/docs/en/skills#run-and-verify-your-app) và [cho Claude cách verify việc nó làm](https://code.claude.com/docs/en/best-practices#give-claude-a-way-to-verify-its-work).
+
+## Làm theo
+
+1. Mở Claude Code trong repo có giao diện, gõ `/verify`.
+2. Để Claude khởi động app, thử giao diện và tạo `.claude/skills/verify/SKILL.md`.
+3. Mở file đó và đọc: cách khởi động, cách kiểm console, cách xác nhận kết quả.
+4. Yêu cầu thêm một phép đo: `Add a step: run a performance trace through the Chrome DevTools MCP`.
+5. Thêm luật chạy:
+
+   ```text
+   Update the verify skill:
+   1. run after any UI change
+   2. fix and re-run on failure
+   3. use a screenshot or score as proof
+   ```
+
+6. Giao một thay đổi giao diện nhỏ, ví dụ `Add a Like button to the journal post.`, và đừng nhắc đến kiểm tra.
+7. Xem Claude có tự chạy `/verify` không, và đọc bằng chứng nó đưa ra.
+
+## Tự kiểm tra
+
+1. Codebase của bạn pass hết unit test, type check và linter. Vì sao app vẫn có thể sai như demo đặt hàng?
+2. Bạn viết luật "kiểm tra giao diện cho đẹp". Vì sao luật này yếu, và viết lại thế nào?
+3. Trace báo CLS là 0.12, console không lỗi, nút bấm hoạt động. Theo ngưỡng trong demo, kết quả là pass hay fail?
+4. Bạn đã tạo skill bằng `/verify` nhưng Claude chỉ kiểm console và bấm thử. Bạn muốn nó kiểm cả accessibility. Làm gì?
+
+**Đáp án**
+
+1. Các kiểm tra đó chỉ xác nhận những gì đã được viết sẵn. Chúng không chứng minh thay đổi làm đúng ý bạn, ví dụ tổng tiền phải nhân số lượng.
+2. "Đẹp" không đo được, nên Claude không biết khi nào pass. Viết lại, ví dụ: "CLS không quá 0.1, console không có lỗi hay warning mới, kèm ảnh chụp".
+3. Fail, vì 0.12 lớn hơn 0.1.
+4. Skill sinh ra chỉ là điểm bắt đầu. Thêm một bước accessibility checklist vào `SKILL.md`, với từng mục kiểm được.
+
+## Nhớ ba điều
+
+1. **Test pass chưa phải là đúng ý.** Phần kiểm tay còn lại có thể giao cho Claude.
+2. **Bắt đầu bằng `/verify`, rồi mở rộng file skill nó tạo ra.**
+3. **Tiêu chí phải đo được, và Claude phải đưa bằng chứng.**
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-09-24-S_lzYIvtEaQ.md -->
+
+---
+video: "S_lzYIvtEaQ"
+video_title: "Patrick Collison on Claude Code at Stripe"
+published: "2026-09-24"
+collected: "2026-12-26"
+title: "Stripe giao việc cho Claude Code thế nào mà vẫn giữ được độ tin cậy"
+topics: ["ai-engineering-trends", "planning-and-delegation", "headless-and-ci"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=S_lzYIvtEaQ
+## Bạn sẽ học được gì
+
+- Cách Stripe giao việc cho Claude Code trong máy ảo cách ly, và các số liệu họ kể.
+- Vì sao **guardrail** (lớp kiểm soát an toàn) phải là bảo đảm chắc chắn, không trông vào việc AI viết đúng.
+- Cách làm việc khi một lần giao việc dài cả ngày: lập plan kỹ rồi chia cho nhiều agent.
+- Cái nhìn của Patrick Collison về tác động của AI lên nhóm nhỏ, khởi nghiệp và giao dịch giữa các agent.
+
+Bạn chỉ cần biết **pull request** (PR, yêu cầu gộp code) và code review là gì.
+
+## Bối cảnh: vừa cần rất tin cậy, vừa muốn đi nhanh
+
+[0:00](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=0s) Đây là cuộc trò chuyện giữa Boris (phụ trách Claude Code ở Anthropic) và Patrick Collison, CEO của Stripe, một công ty làm hạ tầng thanh toán.
+
+Stripe phải giải hai yêu cầu cùng lúc:
+
+- Các API cốt lõi đạt độ tin cậy **"five and a half nines"** (năm số chín rưỡi). Độ tin cậy và bảo mật rất quan trọng với họ.
+- Họ vẫn muốn làm và ra mắt sản phẩm mới nhanh.
+
+Hãy hình dung (ví dụ thêm): nếu hiểu "năm số chín rưỡi" là 99,9995% thời gian chạy tốt, thì cả năm chỉ được phép lỗi khoảng 2,6 phút.
+
+Claude Code được dùng để điều phối các **VM** (máy ảo). Người dùng gửi prompt từ Slack, từ giao diện web hoặc từ command line (dòng lệnh) để làm tính năng và các việc khác.
+
+## Từ một prompt tới một PR
+
+[3:09](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=189s) Mỗi việc chạy trong một **dev box** cách ly (một máy phát triển riêng). Claude Code làm việc trong đó rồi tạo PR.
+
+Màn hình có một ví dụ prompt rất ngắn:
+
+```text
+change the trailhead.corp.stripe.com color scheme from green to purple (stripe's custom purple)
+```
+
+Nghĩa là: đổi bảng màu của trang nội bộ Trailhead từ xanh lá sang màu tím riêng của Stripe. Màn hình còn có danh sách agent đang chờ, các PR được giao, và phần mô tả thay đổi. Phần mô tả này có cả mục những thứ cố ý không đổi.
+
+Các số liệu do Stripe tự nêu (video không cho biết cách đo):
+
+| Chỉ số | Giá trị |
+|---|---|
+| Tỷ lệ PR bắt đầu từ một prompt | khoảng 36% |
+| Một đợt hơn 600 PR trong một giờ | PR nào cũng viết bằng AI, đúng 1 PR phải **revert** (gỡ bỏ) |
+| Chất lượng trên mỗi PR trong 18 tháng qua | tăng lên |
+
+Video không nói rõ "chất lượng trên mỗi PR" được đo bằng gì.
+
+## Guardrail: dựa vào bảo đảm, không dựa vào may mắn
+
+[5:00](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=300s) Vấn đề: model AI đôi khi sinh ra code không an toàn. Trong khi đó, bảo đảm bảo mật vẫn rất quan trọng.
+
+Câu trả lời của Patrick: không gì hoàn hảo, nên phải **dựa vào các bảo đảm** (*you really do want to rely on guarantees*). Stripe đã đầu tư từ năm 2017 vào:
+
+- bộ công cụ và hạ tầng kiểm soát,
+- gắn nhãn (**tagging**),
+- các guardrail hiểu được ngữ nghĩa (*semantically aware*),
+
+nhằm giảm lỗi và tránh vấn đề về phân tách dữ liệu. Video không nói rõ các guardrail này hoạt động cụ thể ra sao.
+
+Ý rút ra (nhận xét thêm): hàng rào này có từ trước thời AI viết nhiều code. Khi lượng code tăng, nó càng quan trọng để giữ độ tin cậy.
+
+## Công cụ có sẵn ở khắp nơi
+
+[6:34](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=394s) Mọi dev box ở Stripe đều cài sẵn Claude Code. Vì vậy đó là nơi người ta tìm tới đầu tiên khi có việc.
+
+Patrick cũng kể về **Stripe Projects**, một sản phẩm lấy cảm hứng từ Claude Code. Nó giúp dựng dự án cần ghép với dịch vụ khác, ví dụ PostHog để ghi log hay Vercel để hosting.
+
+## Nhanh hơn bao nhiêu
+
+[7:37](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=457s) Stripe Projects được làm như sau:
+
+- 2 tới 3 kỹ sư,
+- khoảng 2 tháng từ ý tưởng đầu tiên tới ra mắt công khai,
+- tích hợp khoảng 50 dịch vụ.
+
+Một kỹ sư **ước tính**: không có Claude Code thì một đội đông gấp đôi phải mất 6 tháng. Đội gấp 2 và thời gian gấp 3 nghĩa là chênh khoảng 6 lần. Đây là ước tính của người trong cuộc, không phải phép đo có đối chứng.
+
+[9:14](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=554s) Ở cấp công ty, Stripe làm ra nhiều sản phẩm và thử nghiệm hơn. Ở hội nghị thường niên, số tính năng mới được giới thiệu vượt xa mọi năm trước. Patrick nói cả năng suất và chất lượng trên mỗi PR đều tăng.
+
+## Code hiện có chính là prompt
+
+[10:00](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=600s) Patrick nói mọi **codebase** (kho mã) ở Stripe giờ là prompt cho codebase tiếp theo (*every codebase is now the prompt for another codebase*). Hãy hiểu (giải thích thêm): agent đọc code cũ và bắt chước, nên code tốt sinh ra code tốt, code xấu cũng được nhân lên.
+
+Ông đặt câu hỏi: ba năm nữa, chất lượng code ở Stripe nên cao hơn hay thấp hơn? Ông cho rằng câu trả lời **phải là cao hơn**, và Claude Code cùng các công cụ AI giúp đạt điều đó.
+
+## Token không chỉ để viết tính năng
+
+[10:27](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=627s) Giữa token và hạ tầng có sự **linh hoạt qua lại**. Token có thể dùng để viết code sản phẩm, viết hạ tầng và viết guardrail. Nhiều người chỉ nghĩ tới việc bảo AI viết thẳng code sản phẩm. Theo Patrick, các cách dùng **trung gian** (làm công cụ, hạ tầng, hàng rào) mới thuộc loại mạnh nhất.
+
+[10:44](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=644s) Stripe đón nhận AI rất hào hứng, đầy đủ và nhanh. Hai bước nhảy lớn theo ông là:
+
+- bản thân Claude Code như một cách làm việc mới,
+- các cải tiến của model vào cuối năm trước (so với lúc quay video).
+
+## Plan kỹ rồi giao cho nhiều agent
+
+[11:20](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=680s) Patrick tả cách làm của một người ở Stripe:
+
+```mermaid
+flowchart LR
+    A["Làm việc với model thông minh nhất"] --> B["Dựng plan rất chi tiết, đầu tư nhiều công"]
+    B --> C["Phát plan cho 10 dev box, mỗi box một agent"]
+    C --> D["Mỗi agent làm một phần, cả ngày hoặc nhiều ngày"]
+```
+
+Con số 10 dev box là cách làm của một người, không phải quy định chung. Video không nói rõ kết quả của các agent được ghép và kiểm ra sao.
+
+[12:03](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=723s) **"Quantum of labor"** là kích thước một phần việc bạn giao đi trong một lần (giải thích thêm). Với agent, phần việc đó có thể lớn tới mức phải làm việc theo kiểu khác hẳn trước thời AI. Patrick thừa nhận gần đây ông đã đánh giá thấp chế độ **plan** (lập kế hoạch trước khi làm). Ông cũng nhắc **goals** (đặt mục tiêu cho agent) đã tiến bộ nhiều trong năm nay. Video không giải thích hai thứ này dùng ra sao.
+
+## Nhìn ra ngoài Stripe
+
+### Nhóm nhỏ và startup
+
+[13:12](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=792s) AI giúp nhóm nhỏ cạnh tranh với nhóm lớn hơn nhiều, theo cách trước đây không thể. Patrick kể về Y Combinator (một quỹ ươm khởi nghiệp): trước đây chỉ vài người sáng lập giơ tay khi được hỏi ai viết **100% code bằng AI**; nay ở các startup rất nhỏ, con số là khoảng **70%**.
+
+[13:58](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=838s) Stripe ra đời 15 năm trước và đã được giới lập trình ưa dùng nhiều năm. Vì vậy chuỗi số liệu về các công ty mới đăng ký với Stripe có thể làm **proxy** (đại diện) cho cả hệ sinh thái. Tháng 3/2020 từng có một đợt tăng tốc mạnh. Đợt tăng trong năm vừa qua, tính tương đối, còn lớn hơn nhiều so với mọi đợt trước.
+
+[14:35](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=875s) Vì sao số liệu của Stripe đáng xem? Khoảng **một phần tư** công ty cổ phần đăng ký ở bang Delaware được lập qua Stripe. Trong số còn lại, nhiều công ty chỉ là công ty con của các tập đoàn đa quốc gia. Với startup thật sự, độ phủ của Stripe là một đại diện tốt.
+
+[15:00](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=900s) Số đăng ký kinh doanh mới tăng mạnh và lan rộng ở hầu hết các nước. Video chiếu biểu đồ Mỹ, Pháp, Anh (trung bình 2017-2019 = 100). Số liệu chính thức của chính phủ thường bị trễ. Với nước Anh, thống kê chính thức cho thấy số công ty mới **giảm** so với năm trước, còn dữ liệu của Stripe cho thấy **tăng vọt**. Video nói Stripe đã công bố bài phân tích việc này.
+
+[15:33](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=933s) Doanh thu trung bình mỗi công ty mới **tăng**, không giảm. Nghĩa là vừa nhiều công ty hơn, vừa kết quả trung bình tốt hơn. Số công ty đạt các mốc doanh thu như 100 nghìn hay 1 triệu cũng tăng đáng kể (video không nói rõ đơn vị tiền). Ông kết luận đây là thời điểm khởi nghiệp tốt hơn trước.
+
+[16:09](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=969s) Có người lo AI làm kinh tế tập trung vào tay ít kẻ. **Micro-data** (dữ liệu chi tiết ở cấp từng công ty) của Stripe cho thấy điều ngược lại: nhiều công ty mới hơn, tỷ lệ thành công cao hơn, tốc độ tăng trưởng cải thiện.
+
+### Agent mua bán với agent
+
+[16:32](https://www.youtube.com/watch?v=S_lzYIvtEaQ&t=992s) Stripe đang nghĩ về việc agent và Claude Code tự dùng Stripe. Các câu hỏi còn mở:
+
+- Agent đăng ký và dùng Stripe thế nào?
+- **MCP** (giao thức nối AI với công cụ) đã đủ chưa?
+- **Stripe CLI** (công cụ dòng lệnh) nên làm gì?
+- Điều phối ra sao, dùng loại tiền nào?
+
+Quan điểm chính thức của Stripe (*house view*): trong khoảng ba năm, phần lớn giao dịch sẽ diễn ra giữa các agent. Đây là dự đoán, không phải số liệu.
+
+## Tự kiểm tra
+
+1. Vì sao khi AI viết nhiều code, guardrail lại quan trọng hơn chứ không kém đi?
+2. Con số "nhanh gấp 6 lần" của Stripe Projects được tính thế nào, và nên tin tới đâu?
+3. "Mọi codebase là prompt cho codebase khác" ảnh hưởng gì tới một repo test đầy locator XPath dài và `pause`?
+4. Vì sao Stripe coi số liệu đăng ký của mình đáng xem hơn thống kê chính thức của Anh?
+
+**Đáp án**
+
+1. Model đôi khi sinh code không an toàn. Lượng code tăng thì số cơ hội lọt lỗi cũng tăng, nên cần bảo đảm tự động, không trông vào may mắn.
+2. Đội 2-3 người làm trong 2 tháng. Ước tính không có Claude Code: đội gấp đôi mất 6 tháng, tức 2 lần người nhân 3 lần thời gian bằng 6. Đây chỉ là ước tính của một kỹ sư.
+3. Agent sẽ bắt chước và nhân XPath dài cùng `pause` sang test mới. Nên dọn mẫu cũ hoặc đặt hàng rào trước.
+4. Thống kê chính thức thường bị trễ, còn Stripe có dữ liệu trực tiếp và độ phủ cao với startup. Đây là lập luận của Stripe về dữ liệu của chính họ.
+
+## Nhớ ba điều
+
+1. **Tốc độ đi kèm bảo đảm.** Stripe đầu tư vào guardrail từ năm 2017 và vẫn dựa vào các bảo đảm.
+2. **Việc càng lớn, plan càng phải kỹ** trước khi phát cho nhiều agent.
+3. **Code hôm nay là prompt của ngày mai**, nên chất lượng phải đi lên.
+
+---
+
 <!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-21-hSEQpCT99fA.md -->
 
 ---
@@ -8817,6 +10688,850 @@ Nên xem: đọc tóm tắt là đủ · Video giới thiệu ngắn, các bư�
 ## Chưa rõ
 - Cần gói Claude nào để dùng tính năng này?
 - Widget kết nối được với những app nào và kết nối ra sao?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-12-GdhaI9s6Unc.md -->
+
+---
+video: "GdhaI9s6Unc"
+title: "How to get the most out of Claude Duet"
+channel: "YouTube @claude"
+published: "2026-12-12"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants", "memory-and-state"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=GdhaI9s6Unc
+Tóm tắt: Claude Duet, một agent chủ động cho công việc, đã qua giai đoạn research preview (bản thử nghiệm). Ứng dụng có trên iOS, Android, Mac và web ở hơn 150 quốc gia. Video đi qua một ngày làm việc với nó, theo từng tin nhắn.
+Nên xem: xem hết · Video ngắn gọn một mạch cả ngày làm việc, cho thấy cách giao việc cho agent.
+
+## Điểm chính
+- [0:00] Claude Duet là ứng dụng mà Claude nhắn cho bạn trước, không đợi bạn hỏi.
+- [0:11] Morning Brief (bản tóm tắt buổi sáng): giữa vài chục tin nhắn và thay đổi lịch đang chờ, nó nêu ra hai việc ưu tiên cao.
+- [0:44] Nó phát hiện email và lịch không khớp nhau, rồi soạn sẵn tin nhắn gửi cho studio.
+- [1:07] Bạn nhắn cho nó như nhắn đồng nghiệp, bằng cách gõ hoặc nói.
+- [1:31] Nó làm việc trên máy tính riêng trên cloud nên vẫn chạy tiếp trong khi bạn làm việc khác.
+- [1:38] Việc làm xong được trả về tab Make dưới dạng artifact (sản phẩm Claude tạo ra) để mở và sửa.
+- [2:00] Nó có thể lưu các ghi chú về sở thích của bạn, nên theo thời gian hợp với bạn hơn.
+- [2:26] Mẹo: giao cho nó cả một mục tiêu để nó tự tìm cách đạt được, thay vì một tác vụ lẻ.
+
+## Chưa rõ
+- Claude Duet cần gói Claude nào và giá bao nhiêu?
+- Nó được đọc những dữ liệu nào và bạn kiểm soát quyền ra sao?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-10-ghg9q7ptPtg.md -->
+
+---
+video: "ghg9q7ptPtg"
+title: "Claude Code Review, explained"
+channel: "YouTube @claude"
+published: "2026-12-10"
+collected: "2026-12-26"
+watched: true
+topics: ["verification-and-review", "evals", "subagents-and-orchestration"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=ghg9q7ptPtg
+Tóm tắt: Hai người phụ trách nhóm Code Review của Anthropic (Morgan và Qing) giải thích cách họ dạy agent thế nào là review tốt và làm cho phát hiện của nó đáng tin. Claude Code Review có trên gói Claude Team và Enterprise.
+Nên xem: xem hết · Phần giải thích cách dạy và đo một agent review có bài học áp dụng được cho hệ thống review của bạn.
+
+## Điểm chính
+- [0:00] Vấn đề: agent viết nhiều code hơn mức con người đọc kịp từng dòng, ví dụ một pull request (PR) hơn 1.000 dòng.
+- [0:20] Claude đọc cả diff (phần thay đổi) lẫn code xung quanh, và xếp phát hiện theo mức: Important, Nit (lỗi nhỏ), Pre-existing (lỗi có từ trước).
+- [1:02] Monorepo (một repo chứa nhiều dự án) của Anthropic tăng từ khoảng 2.500 vào tháng 5 lên đỉnh hơn 30.000 vào tháng 9.
+- [2:25] Nhóm dựng eval (bộ bài đo chất lượng) từ chính các PR cũ của họ có bug đã gây ra sự cố.
+- [4:35] Review chạy hai bước: nhiều finder agent đi tìm lỗi, rồi các verifier agent kiểm chứng lại.
+- [5:02] Kỹ sư đánh dấu sai dưới 1% số phát hiện. Video cũng nêu con số PR được merge hơn gấp 2 lần.
+- [6:32] Muốn tùy biến, ghi quy tắc của team vào file REVIEW.md.
+- [6:49] Code Review có trên gói Claude Team và Enterprise.
+
+## Làm thử
+- Nếu team dùng gói Team hoặc Enterprise, ghi các quy tắc review của team vào file REVIEW.md.
+
+## Chưa rõ
+- Con số 2.500 và 30.000 đếm cái gì, trong khoảng thời gian nào?
+- Mỗi lần chạy review tốn bao nhiêu chi phí?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-09-fUFePz0A2bs.md -->
+
+---
+video: "fUFePz0A2bs"
+title: "Introducing Explore"
+channel: "YouTube @claude"
+published: "2026-12-09"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=fUFePz0A2bs
+Tóm tắt: Explore là trang mới trong Claude, đang ở bản beta, để tìm artifact (sản phẩm người khác làm cùng Claude) và tạo phiên bản của riêng bạn. Tổ chức dùng gói Team và Enterprise có thêm trang Explore riêng cho những gì được chia sẻ trong công ty.
+Nên xem: đọc tóm tắt là đủ · Video ngắn giới thiệu giao diện, không giải thích kỹ thuật.
+
+## Điểm chính
+- [0:04] Claude giới thiệu trang Explore để xem người khác đang làm gì với Claude.
+- [0:13] Có menu chọn theo nhu cầu, ví dụ công cụ cho team.
+- [0:21] Có tab My team. Theo mô tả video, tổ chức Team và Enterprise có trang Explore riêng cho công việc chia sẻ nội bộ.
+- [0:25] Nút Make your own tạo bản riêng từ một artifact, rồi bạn nhờ Claude chỉnh cho hợp công việc của mình.
+- [0:43] Có nút Share để chia sẻ artifact.
+
+## Làm thử
+- Vào trang Explore, mở một artifact bạn thấy hay.
+
+## Chưa rõ
+- Những gói nào ngoài Team và Enterprise dùng được trang Explore?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-24-8Aoq6mJeAXI.md -->
+
+---
+video: "8Aoq6mJeAXI"
+title: "Lessons from building agents on the Claude Platform"
+channel: "YouTube @claude"
+published: "2026-11-24"
+collected: "2026-12-26"
+watched: true
+topics: ["harness-engineering", "memory-and-state", "subagents-and-orchestration"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=8Aoq6mJeAXI
+Tóm tắt: Anthropic đã xây hạ tầng phía sau Claude Managed Agents ba lần trước khi mở thành nền tảng cho khách hàng. Jess Yan, Michael Cohen và Lance Martin chia sẻ bài học và cách làm tốt, về harness (lớp bao quanh model để chạy agent), bộ nhớ và điều phối nhiều agent.
+Nên xem: xem hết · Đây là cuộc trao đổi kinh nghiệm, các lập luận dễ mất ý nếu chỉ đọc vài dòng.
+
+## Điểm chính
+- [0:30] Claude Managed Agents là bộ API và giao diện cho nhà phát triển, giúp công ty mọi quy mô xây và triển khai agent ở quy mô lớn.
+- [1:55] Khó giữ harness theo kịp model.
+- [2:30] Claude nhanh chóng dùng rất giỏi terminal, chạy lệnh bash và sửa file.
+- [3:50] Để tiết kiệm chi phí, prompt caching (lưu lại phần đầu prompt để dùng lại) rất quan trọng. Có thể để model mạnh nhất điều phối, giao việc cho các model cơ bản hơn.
+- [4:50] Flows: để Claude tự ghép một harness nhiều agent ngay lúc chạy (runtime).
+- [10:00] Các primitive (khối công cụ cơ bản) đủ rõ và đơn giản nên cả người không phải lập trình viên cũng nhanh chóng tự xây được.
+- [11:10] Dreaming là tiến trình chạy riêng, ngoại tuyến, để gộp bộ nhớ, giải quyết mâu thuẫn và sửa lỗi. Ví dụ Pokemon: Claude ghi nhớ sai một vị trí, rồi xem lại log các phiên cũ và sửa.
+
+## Chưa rõ
+- Flows và dreaming đã dùng được chưa, và bật bằng cách nào?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-23-EuOg5f_Egns.md -->
+
+---
+video: "EuOg5f_Egns"
+title: "Everything new in Claude this month"
+channel: "YouTube @claude"
+published: "2026-11-23"
+collected: "2026-12-26"
+watched: true
+topics: ["models-and-releases", "desktop-app", "ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=EuOg5f_Egns
+Tóm tắt: Video điểm lại các cập nhật của tháng trước đó, gồm Claude Fable 5.2, Claude Duet, Personal Finance trong Claude và vài thay đổi nhỏ. Một số tính năng còn ở bản beta hoặc đang được mở dần.
+Nên xem: xem vài đoạn · Video điểm nhanh nhiều tính năng, chỉ cần xem đoạn bạn quan tâm.
+
+## Điểm chính
+- [0:09] Model mới Claude Fable 5.2, nhanh hơn Fable 5.1 tối đa 30%.
+- [0:34] Claude Duet: ví dụ tin nhắn buổi sáng báo có 5 việc đang làm và 2 việc cần bạn xử lý.
+- [1:29] Claude Meetings (beta): Claude ghi chú cuộc họp.
+- [2:00] Claude Whiteboards (bảng trắng) và Claude Sheets (trang tính), cả hai ở bản beta.
+- [2:31] Claude Data dùng được ở mọi gói trả phí, cần một data connector (kết nối nguồn dữ liệu), ví dụ data warehouse (kho dữ liệu).
+- [3:22] Cập nhật cho Claude Code trên desktop, có nhắc lệnh /btw.
+- [3:38] Personal Finance trong Claude: màn hình minh họa một tài khoản ngân hàng được kết nối ở chế độ chỉ đọc (read-only).
+
+## Chưa rõ
+- Lệnh /btw trên Claude Code desktop dùng để làm gì?
+- Ngoài Claude Data, các tính năng mới dùng được ở gói và khu vực nào?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-18-t2Zo3YAJdj4.md -->
+
+---
+video: "t2Zo3YAJdj4"
+title: "Five brand new ways to use Claude at work"
+channel: "YouTube @claude"
+published: "2026-11-18"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=t2Zo3YAJdj4
+Tóm tắt: Video giới thiệu năm cách mới dùng Claude trong công việc: Claude Meetings, Claude Whiteboards, Claude Sheets, Claude Data và Interactive connectors. Bạn có thể đưa Claude vào cuộc gọi để ghi chú, rồi nhờ làm bảng tính hoặc dashboard sau đó.
+Nên xem: xem vài đoạn · Chọn đoạn của tính năng bạn cần.
+
+## Điểm chính
+- [0:04] Claude Meetings (beta) và Claude Whiteboards (beta): thêm Claude vào cuộc gọi, nói thành lời để nhờ nó mở bảng trắng trong khi nó ghi chú.
+- [0:34] Claude Sheets (beta): sau cuộc họp, nhờ Claude làm một bảng tính.
+- [2:31] Claude Data (tên cũ là Claude Dashboards) đã phát hành chính thức: nhờ Claude làm dashboard (bảng số liệu).
+- [3:16] Tính năng thứ năm là Interactive connectors (kết nối tương tác tới công cụ ngoài).
+
+## Làm thử
+- Thêm Claude vào cuộc gọi bằng Claude Meetings, rồi nói thành lời yêu cầu mở một bảng trong Claude Whiteboards.
+- Sau cuộc họp, nhờ Claude làm bảng tính trong Claude Sheets hoặc dashboard trong Claude Data.
+
+## Chưa rõ
+- Các tính năng này có ở những gói nào?
+- Claude Meetings dùng được với nền tảng họp nào?
+- Interactive connectors cho bạn làm được những gì?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-12-p2xvJAbF-i4.md -->
+
+---
+video: "p2xvJAbF-i4"
+title: "Building the Claude API for the frontier"
+channel: "YouTube @claude"
+published: "2026-11-12"
+collected: "2026-12-26"
+watched: false
+---
+
+Video: https://www.youtube.com/watch?v=p2xvJAbF-i4
+Mô tả của kênh: Every Claude launch puts the spotlight on the model, but just as much work goes into making sure the API evolves with it. That means adding new controls, retiring outdated ones, and helping developers rethink how they build with each new release.
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-11-C33hJGt-ySg.md -->
+
+---
+video: "C33hJGt-ySg"
+title: "Fable 5.2 or Opus? When to use each model in Claude Code"
+channel: "YouTube @claude"
+published: "2026-11-11"
+collected: "2026-12-26"
+watched: true
+topics: ["models-and-releases", "token-optimization", "subagents-and-orchestration"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=C33hJGt-ySg
+Tóm tắt: Video chỉ cách chọn model trong Claude Code: bắt đầu với Opus 5.5, lên Fable 5.2 cho việc khó, xuống Sonnet 5.5 hoặc Haiku 5.5 cho việc đơn giản hơn, hoặc chia một việc cho nhiều model. Model dùng được và giới hạn sử dụng khác nhau tùy gói.
+Nên xem: xem vài đoạn · Bảng dưới đã tóm các lựa chọn chính, chỉ cần xem đoạn chia việc cho subagent nếu bạn muốn làm theo.
+
+## Điểm chính
+- [0:00] Fable 5.2 đã ra mắt, là model phát hành rộng rãi mạnh nhất của Anthropic cho các lĩnh vực kỹ thuật.
+- [0:12] Phần lớn trường hợp nên dùng Opus 5.5 ở effort (mức suy nghĩ) Medium, cho code phức tạp và công việc tri thức hằng ngày.
+- [0:36] Nếu kết quả chưa đạt, hãy tăng effort trước (Low, Medium, High, Extra, Max). Đây là bước nhỏ hơn so với đổi model.
+- [0:46] Dùng Fable cho việc lớn, mở, cần phán đoán và chính xác. Giá hiện trên màn hình: Fable 5.2 Input $8, Output $40, gấp đôi Opus 5.5 (Input $4, Output $20).
+- [1:29] Sonnet 5.5 hợp việc đã rõ phạm vi, nhanh hơn Opus và giá mỗi token bằng một nửa (Input $2, Output $10).
+- [1:53] Haiku 5.5 hợp việc khối lượng lớn, cần tiết kiệm, như tóm tắt, phân loại, routing (chuyển yêu cầu đến nơi xử lý). Giá Input $0.10, Output $0.50.
+- [2:20] Phiên chính có thể giao từng phần cho subagent (một Claude riêng có context riêng). Ví dụ: Fable dẫn việc migration và giao các phần cho Sonnet.
+
+## Làm thử
+- Dùng Opus 5.5 ở effort Medium, tăng effort trước khi nghĩ đến đổi model.
+- Với việc migration, yêu cầu Fable dẫn dắt và giao các phần cho Sonnet subagent.
+
+## Chưa rõ
+- Gói của bạn dùng được model nào và giới hạn sử dụng là bao nhiêu?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-10-YewAJPawE7I.md -->
+
+---
+video: "YewAJPawE7I"
+title: "Introducing Claude Whiteboards, Sheets, and Data"
+channel: "YouTube @claude"
+published: "2026-11-10"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=YewAJPawE7I
+Tóm tắt: Claude Whiteboards (bảng trắng) và Claude Sheets (trang tính) đang ở bản beta. Claude Dashboards đã phát hành rộng rãi (generally available) với tên mới là Claude Data. Bạn có thể động não, lập bảng tính và chia sẻ dữ liệu ngay trong Claude, cùng làm với đồng đội.
+Nên xem: đọc tóm tắt là đủ · Clip ngắn giới thiệu, không đi vào cách thao tác.
+
+## Điểm chính
+- [0:06] Claude Whiteboards (beta) để cùng Claude lên kế hoạch.
+- [0:23] Claude Sheets (beta) để lập trang tính.
+- [0:33] Claude Data để kể và chia sẻ câu chuyện từ dữ liệu.
+
+## Chưa rõ
+- Ba công cụ này có ở gói Claude nào?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-10-Gy1jSeSzAhk.md -->
+
+---
+video: "Gy1jSeSzAhk"
+title: "Your apps have moved into Claude"
+channel: "YouTube @claude"
+published: "2026-11-10"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants", "mcp"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=Gy1jSeSzAhk
+Tóm tắt: Với interactive connector (kết nối có giao diện tương tác), bạn mở được bản đầy đủ của công cụ như Adobe, Atlassian, Box ngay trong Claude, bên cạnh cuộc trò chuyện. Bạn có thể tự sửa hoặc nhờ Claude cùng sửa.
+Nên xem: đọc tóm tắt là đủ · Đây là clip giới thiệu ngắn, không hướng dẫn cách cài đặt.
+
+## Điểm chính
+- [0:03] Công cụ bạn dùng nay mở được ngay trong Claude, bản đầy đủ.
+- [0:12] Ví dụ với Atlassian Confluence: trang kế hoạch ra mắt dự án "Project Meridian".
+- [0:25] Ví dụ với Adobe: yêu cầu thêm hiệu ứng Dither.
+- [0:34] Ví dụ với Box: xem trước một file.
+- [0:37] Yêu cầu Claude đối chiếu bố cục "200 Harbor" với tiêu chuẩn thiết kế văn phòng, sửa chỗ sai mà không mất ghế nào, tô vàng mọi thay đổi và lưu thành file mới trên Box.
+
+## Chưa rõ
+- Tính năng này có ở gói Claude nào và cài connector ra sao?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-06-4ZsVR-6YOzs.md -->
+
+---
+video: "4ZsVR-6YOzs"
+title: "How Salesforce uses Claude Code"
+channel: "YouTube @claude"
+published: "2026-11-06"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-engineering-trends"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=4ZsVR-6YOzs
+Tóm tắt: Lãnh đạo kỹ thuật của Salesforce kể cách đưa Claude Code tới hàng nghìn kỹ sư. Họ đo ROI (lợi ích thu về so với chi phí) bằng điểm "effective output" làm cùng nhà nghiên cứu Stanford, và dùng maturity curve (lộ trình nâng trình độ dùng agent) để đưa kỹ sư từ prompt đơn giản đến agent tự chủ.
+Nên xem: xem vài đoạn · Đáng xem nhất là phần đo ROI và phần lộ trình nâng trình độ cho kỹ sư.
+
+## Điểm chính
+- [0:31] Biến mọi ứng dụng thành headless (dùng được qua API, không cần giao diện) lẽ ra mất 6 tháng đến 1 năm, nhưng họ làm xong trong vài tuần.
+- [1:00] Hiện khoảng 80-90% chức năng của tất cả các cloud đã có API.
+- [1:56] Cùng nhà nghiên cứu Stanford, họ tạo điểm "effective output" để đánh giá code được sinh ra tốt đến đâu.
+- [2:33] Theo họ, chỉ số này tăng khoảng 2 lần, chất lượng cao hơn và số bug không tăng gấp đôi theo.
+- [3:40] Nhờ maturity curve, rất nhiều kỹ sư đã đi từ cách dùng cơ bản lên mức P3 và P4.
+- [7:04] Mỗi team có agent xử lý sự cố riêng: tìm nguyên nhân gốc, chỉ ra team phụ trách và gửi cảnh báo (page) cho họ.
+- [8:12] "Engineering harness" của họ giúp nhìn thấy không chỉ việc viết code mà cả những phần nào của SDLC (vòng đời phát triển phần mềm) đang được tự động hóa.
+- [10:04] Chọn đúng model cho từng việc theo độ dài và độ phức tạp, để được ROI tốt với giá hợp lý.
+
+## Chưa rõ
+- Điểm "effective output" được tính thế nào?
+- Các mức P1 đến P4 trong maturity curve được định nghĩa ra sao?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-04-kJA3fQnntpY.md -->
+
+---
+video: "kJA3fQnntpY"
+title: "Collaborate on artifacts in Claude"
+channel: "YouTube @claude"
+published: "2026-11-04"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=kJA3fQnntpY
+Tóm tắt: Video hướng dẫn tạo và chia sẻ Artifacts (sản phẩm Claude tạo ra như tài liệu, bảng theo dõi, dashboard) ngay từ đoạn chat để cả nhóm cùng sửa. Bạn chọn mức quyền cho từng người, từ xem đến chỉnh sửa, và gọi @Claude trong bình luận để nhờ cập nhật.
+Nên xem: xem vài đoạn · Phần đáng xem là cách chia quyền và cách nhờ Claude sửa qua bình luận.
+
+## Điểm chính
+- [0:18] Tạo và chia sẻ tài liệu, slide, thiết kế, hoạt ảnh và dashboard tự cập nhật ngay từ đoạn chat. Thêm connector (kết nối dịch vụ) như Slack, Google Drive để Claude bổ sung phần còn thiếu.
+- [0:48] Thêm đồng đội trong tổ chức của bạn và chọn quyền cho từng người, từ xem, bình luận đến cập nhật và chỉnh sửa.
+- [1:04] Gõ @Claude trong bình luận của tài liệu để nhờ sửa, ví dụ "add the Drive link" (thêm liên kết Drive).
+- [1:13] Nhờ Claude dựng tracker (bảng theo dõi công việc) từ tài liệu, có ô đánh dấu cho từng ưu tiên, thêm nhãn màu cho việc đang chậm hoặc quá hạn.
+- [1:45] Vai trò Contributor cho phép người khác nhập thông tin hoặc đánh dấu việc đã xong, nhưng không được sửa chính tracker.
+- [2:03] Nhờ Claude đổi cách hiển thị, ví dụ thay nhãn "overdue" bằng số ngày quá hạn, mà không đụng tới trạng thái công việc.
+- [2:16] Tab Artifacts có mẫu để bắt đầu, và chứa mọi artifact bạn đã tạo hoặc được chia sẻ. Video cũng minh họa câu hỏi "Tuần này nhóm đã làm xong gì?".
+
+## Làm thử
+- Trên một tài liệu, yêu cầu: "Build a tracker from this doc with checkboxes for each priority."
+- Trong bình luận, gõ @Claude kèm việc cần sửa.
+
+## Chưa rõ
+- Các tính năng chia sẻ và các vai trò này có ở gói Claude nào?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-29-SkpwzfR4A1E.md -->
+
+---
+video: "SkpwzfR4A1E"
+title: "Claude's new mobile app updates are here"
+channel: "YouTube @claude"
+published: "2026-10-29"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=SkpwzfR4A1E
+Tóm tắt: App Claude trên di động có vài nâng cấp: trên iPad và iPhone Duo, thứ Claude tạo ra mở bên cạnh khung chat; iOS và Android giữ được đăng nhập nhiều tài khoản. Android trên Chromebook và điện thoại gập chạy giống app laptop, còn Voice mode trả lời nhanh hơn và dùng được với CarPlay trên iPhone.
+Nên xem: đọc tóm tắt là đủ · Clip ngắn thông báo tính năng mới.
+
+## Điểm chính
+- [0:00] Trên iPad và iPhone Duo, artifact (sản phẩm Claude tạo ra) nằm cạnh cuộc trò chuyện thay vì che mất nó.
+- [0:11] Có thể giữ đăng nhập nhiều tài khoản và chuyển qua lại mà không cần đăng xuất.
+- [0:23] Bạn có thể tiếp tục gõ trong khi ảnh đang tải lên ở chế độ nền.
+- [0:59] Mở được hai cửa sổ cạnh nhau, mỗi cửa sổ một cuộc chat hoặc một session Claude Code.
+- [1:09] Trên Android: sidebar chỉnh được kích thước, hỗ trợ chuột, trackpad, chuột phải và cùng phím tắt như Claude Desktop.
+- [1:26] Voice mode giờ dùng được với Apple CarPlay.
+- [1:46] Thêm 24 ngôn ngữ, người nói cho rằng tổng cộng là 33.
+- [2:07] Sắp có: kéo xuống để tìm kiếm trên iPhone và iPad.
+
+## Chưa rõ
+- Hai cửa sổ song song dùng được trên những thiết bị nào?
+- 24 ngôn ngữ mới áp dụng cho Voice mode hay toàn bộ app?
+- Khi nào tính năng tìm kiếm ra mắt?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-23-N6FkmdL0Lg0.md -->
+
+---
+video: "N6FkmdL0Lg0"
+title: "How Factory is building autonomous software with Claude"
+channel: "YouTube @claude"
+published: "2026-10-23"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-engineering-trends", "harness-engineering", "agent-teams-and-workflows"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=N6FkmdL0Lg0
+Tóm tắt: Matan Grinberg nói về Factory và các Droid, là AI coding agent làm công việc cho doanh nghiệp. Ông kể cách model của Claude xử lý các tác vụ dài hơi trên codebase lớn, và cần gì để có một "dark factory" (nhà máy tắt đèn, tự chạy hoàn toàn) cho phần mềm.
+Nên xem: xem vài đoạn · Đoạn 5:05 (khi nào dùng Opus) và 8:21 (ba lớp của hệ thống) đáng nghe nhất với người tự xây agent.
+
+## Điểm chính
+- [1:49] Sứ mệnh của Factory là đưa khả năng tự chủ (autonomy) vào kỹ thuật phần mềm.
+- [3:01] Hình ảnh "dark factory": các Droid làm việc trong nhà máy tắt đèn, 24 giờ mỗi ngày, 7 ngày mỗi tuần.
+- [4:10] Ông nói mức con người phải tham gia giảm khoảng 90%.
+- [4:10] Ví dụ loại việc được nhắc: ngân hàng nào cũng có một danh sách tồn đọng các việc hiện đại hóa code COBOL.
+- [5:05] Ông dùng Opus khi lập plan hoặc làm việc phức tạp cần điều phối nhiều phần cùng lúc.
+- [5:35] Theo ông, bước mở khóa lớn nhất và quan trọng nhất với Factory là giảm sự giám sát của con người.
+- [8:21] Hệ thống gồm ba vòng tròn đồng tâm: model ở lõi, rồi đến harness (lớp bọc quanh model), rồi đến công ty và các workflow.
+
+## Chưa rõ
+- Khi giảm giám sát, Factory kiểm tra chất lượng kết quả của Droid bằng cách nào?
+- Con số 90% được đo trên công việc nào?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-20-SkFmiMHDN38.md -->
+
+---
+video: "SkFmiMHDN38"
+title: "How an Anthropic engineer uses Claude Docs"
+channel: "YouTube @claude"
+published: "2026-10-20"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=SkFmiMHDN38
+Tóm tắt: Doug, product engineer (kỹ sư sản phẩm) tại Anthropic, kể cách anh dùng Claude Docs cho họp standup và launch review (họp rà soát trước khi ra mắt). Claude làm việc ngay trong tài liệu chung cùng cả nhóm: lấy số liệu, kiểm tra nhận định và xử lý câu hỏi trong comment.
+Nên xem: đọc tóm tắt là đủ · Clip ngắn kể cách dùng, các ý chính đã có đủ ở dưới.
+
+## Điểm chính
+- [0:14] Vài phút đầu buổi họp, mọi người cùng viết cập nhật và điều muốn bàn vào tài liệu.
+- [0:22] Doug nhờ Claude thêm gợi ý thảo luận dựa trên những gì nhóm đã bàn trong tuần.
+- [0:37] Thay vì tự đi tìm số liệu, anh nhờ Claude lấy, và Claude đặt luôn biểu đồ vào tài liệu.
+- [0:54] Claude kiểm tra các nhận định, xác nhận hoặc sửa lại, giúp anh tự tin hơn với điều mình truyền đạt.
+- [1:02] Với câu hỏi trong comment, Doug tự trả lời một số, Claude lo phần còn lại.
+
+## Làm thử
+- Nhờ Claude gợi ý chủ đề thảo luận dựa trên nội dung nhóm đã bàn trong tuần.
+- Nhờ Claude lấy số liệu và đặt biểu đồ vào tài liệu.
+- Nhờ Claude kiểm tra một nhận định trước khi gửi cho người khác.
+
+## Chưa rõ
+- Claude lấy số liệu từ những nguồn nào và cần cấp quyền gì?
+- Claude Docs dùng được ở những gói nào?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-13--OH1y7CjIew.md -->
+
+---
+video: "-OH1y7CjIew"
+title: "Coding on the go with Claude Code"
+channel: "YouTube @claude"
+published: "2026-10-13"
+collected: "2026-12-26"
+watched: true
+topics: ["headless-and-ci", "desktop-app"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=-OH1y7CjIew
+Tóm tắt: Cloud session của Claude Code chạy trong một máy ảo riêng trên đám mây, không chạy trên máy bạn, nên vẫn làm việc khi bạn đi vắng. Bạn có thể mở từ điện thoại và chạy nhiều phiên song song. Tính năng có trên các gói Pro, Max và Team.
+Nên xem: xem hết · Video hướng dẫn đủ các bước, từ kết nối GitHub đến review kết quả.
+
+## Điểm chính
+- [0:00] Claude clone (tải bản sao) repo của bạn từ GitHub vào một máy ảo.
+- [0:34] Video hiển thị các nơi dùng: Desktop app, trình duyệt, Terminal, app điện thoại và Slack.
+- [0:41] Nên dùng khi việc kéo dài hơn thời gian bạn ngồi ở laptop, như refactor lớn hoặc migration.
+- [1:10] Thiết lập: kết nối tài khoản GitHub và cài Claude GitHub App.
+- [1:40] Môi trường có runtime cho Python, Node.js, Go, Rust; khi thêm cloud environment có thể đặt network access, network secrets và setup script.
+- [3:08] Khác với Remote control: cloud session không cần máy tính của bạn phải bật.
+- [3:20] Trên điện thoại có thể xem thay đổi, để lại comment gửi lại cho Claude và bấm tạo PR (Pull Request).
+- [3:38] Chạy claude với cờ --teleport để đưa cloud session về máy tính của bạn.
+
+## Làm thử
+- Kết nối tài khoản GitHub và cài Claude GitHub App.
+- Mở một cloud session từ app trên điện thoại cho một việc dài, rồi review và tạo PR ở đó.
+- Chạy claude với cờ --teleport để tiếp tục phiên đó trên máy.
+
+## Chưa rõ
+- Hạn mức sử dụng của cloud session trên từng gói là bao nhiêu?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-09-omihvjf0A2k.md -->
+
+---
+video: "omihvjf0A2k"
+title: "Getting started with Claude Code Projects"
+channel: "YouTube @claude"
+published: "2026-10-09"
+collected: "2026-12-26"
+watched: true
+topics: ["planning-and-delegation", "subagents-and-orchestration", "agent-teams-and-workflows"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=omihvjf0A2k
+Tóm tắt: Claude Code Projects là một cuộc hội thoại liên tục: bạn nêu mục tiêu, Claude điều phối và chạy mỗi việc trong một thread (luồng việc) song song. Tính năng đang ở bản beta, mở dần cho gói Pro và Max.
+Nên xem: xem hết · Video demo trọn vẹn: tạo project, theo dõi thread, duyệt pull request, đặt routine và chỉnh để đỡ tốn hạn mức.
+
+## Điểm chính
+- [0:18] Một project là một cuộc hội thoại liên tục, trong đó Claude điều phối công việc cho bạn.
+- [0:30] Mỗi thread là một phiên riêng, chạy trên branch riêng ở cloud. Nếu việc cần file hoặc công cụ trên máy bạn, bạn bảo Claude chạy thread đó trên máy.
+- [1:09] Tạo project gồm ba thứ: tên, mục tiêu Claude cần đạt, và các repo hoặc thư mục liên quan.
+- [2:04] Thread tự mở pull request (PR), đẩy bản sửa khi CI fail và xử lý review comment. Khi muốn merge, bạn nhờ Claude.
+- [2:56] Nối project với dịch vụ giám sát để Claude tự xem số đo của người dùng thật. Bạn cũng nhờ nó đặt routine (việc chạy định kỳ) kiểm tra performance regression hằng ngày.
+- [3:24] Nhiều thread ngốn hạn mức gói nhanh hơn. Video khuyên giữ coordinator (bộ điều phối) ở effort Low, và cân nhắc đặt mặc định model nhỏ (Sonnet 5.5), việc lớn mới đổi.
+- [4:07] Các thread dùng chung memory. Bạn có thể bảo Claude ghi nhớ một sở thích cho mọi thread sau.
+- [4:24] Projects đang ở bản beta và được triển khai dần cho gói Pro và Max.
+
+## Làm thử
+- Mở mục Projects trên app desktop hoặc web, tạo project mới với tên và mục tiêu đo được.
+- Thêm repo hoặc thư mục vào phần Context của project.
+- Nhờ Claude đặt routine chạy hằng ngày (demo: 5 giờ chiều) để kiểm tra performance regression và sửa nếu có.
+
+## Chưa rõ
+- Mỗi thread chạy song song tiêu bao nhiêu hạn mức gói?
+- Một project chạy được tối đa bao nhiêu thread cùng lúc?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-08-en0GuyhieQk.md -->
+
+---
+video: "en0GuyhieQk"
+title: "Introducing Claude Dashboards and Claude Motion"
+channel: "YouTube @claude"
+published: "2026-10-08"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=en0GuyhieQk
+Tóm tắt: Claude Dashboards và Claude Motion đang ở bản beta. Claude Dashboards kết nối với data platform (nền tảng dữ liệu) hoặc CRM (phần mềm quản lý khách hàng) để tạo dashboard tự cập nhật khi dữ liệu đổi, có trên mọi gói trả phí. Claude Motion biến ý tưởng thành hoạt hình giải thích.
+Nên xem: đọc tóm tắt là đủ · Đây là clip giới thiệu ngắn về hai tính năng mới.
+
+## Điểm chính
+- [0:09] Ra mắt Claude Dashboards và Claude Motion, đang ở bản beta.
+- [0:24] Ví dụ: Claude kéo dữ liệu chuyến xe của cả một năm từ data warehouse (kho dữ liệu) và trình bày thành dashboard.
+- [0:39] Người dùng nhắn "@Claude turn this into an animation for our all-hands" để biến nội dung thành hoạt hình cho buổi họp toàn công ty.
+- [0:56] Có thể comment để chỉnh hoạt hình, ví dụ yêu cầu giữ một cảnh lâu hơn một nhịp.
+- [1:07] Kết quả có thể xuất thẳng sang công cụ thiết kế.
+
+## Làm thử
+- Nhờ Claude lấy dữ liệu từ kho dữ liệu đã kết nối và trình bày thành dashboard.
+- Nhắn "@Claude turn this into an animation" với nội dung bạn muốn làm thành hoạt hình.
+
+## Chưa rõ
+- Claude Motion dùng được ở những gói nào?
+- Kết nối Claude Dashboards với nguồn dữ liệu bằng cách nào?
+- Xuất sang những công cụ thiết kế và định dạng file nào?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-07-ICGS7LlRfpI.md -->
+
+---
+video: "ICGS7LlRfpI"
+title: "What's new in Claude: September recap"
+channel: "YouTube @claude"
+published: "2026-10-07"
+collected: "2026-12-26"
+watched: true
+topics: ["models-and-releases", "ai-assistants"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=ICGS7LlRfpI
+Tóm tắt: Video tổng hợp cập nhật tháng 9 của Claude: Chat và Cowork gộp thành một, tạo được doc, deck (bộ slide) và design trong mọi cuộc hội thoại, và có dòng model Claude 5.5. Công việc chạy trên cloud nên vẫn tiếp tục khi bạn đóng laptop.
+Nên xem: đọc tóm tắt là đủ · Đây là video điểm tin ngắn, các tính năng đã nêu ở đây.
+
+## Điểm chính
+- [0:20] Chat và Cowork nay là một Claude. Việc chạy trên cloud nên không dừng khi bạn đóng laptop.
+- [0:52] Bạn tạo được doc, deck hoặc design trong bất kỳ cuộc hội thoại nào.
+- [1:13] Video gợi ý thử Sonnet 5.5: model này nhanh hơn nên hợp với các vòng chỉnh sửa nhanh.
+- [1:36] Claude Docs cho cả team cùng sửa một tài liệu với Claude; ai trong tài liệu cũng có thể nhắc Claude trong comment để yêu cầu thay đổi.
+- [1:52] Mẹo: gõ lệnh tắt "slides" (lời video đọc là "backslash slides") để vào thẳng việc làm slide; doc và design cũng tương tự.
+- [2:10] Dòng Claude 5.5 gồm Opus 5.5, Sonnet 5.5 và Haiku 5.5.
+
+## Làm thử
+- Trong một tài liệu Claude Docs, nhắc Claude ở comment và nêu thay đổi bạn muốn.
+
+## Chưa rõ
+- Ký tự phải gõ trước "slides" là `/` hay `\`?
+- Các tính năng này có ở những gói nào?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-06-z7cNbsr3b5s.md -->
+
+---
+video: "z7cNbsr3b5s"
+title: "Building secure agents for knowledge work"
+channel: "YouTube @claude"
+published: "2026-10-06"
+collected: "2026-12-26"
+watched: true
+topics: ["agent-sdk", "ai-assistants", "ai-engineering-trends"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=z7cNbsr3b5s
+Tóm tắt: Katelyn Lesse (Anthropic) trò chuyện với Dan Shipper và Willie Williams (công ty Every) về Every Agent, một "đồng nghiệp AI" mà Every xây trên Claude Managed Agents. Họ cũng bàn công việc tri thức đang thay đổi ra sao.
+Nên xem: xem vài đoạn · Đoạn từ 7:20 đến 13:11 kể kinh nghiệm cụ thể khi xây agent.
+
+## Điểm chính
+- [0:07] Cách mọi người làm việc đang thay đổi rất nhanh, nên công cụ cần cho công việc cũng đổi nhiều.
+- [2:23] Every là công ty truyền thông và công nghệ, bán một gói subscription giúp người dùng theo kịp tuyến đầu của AI.
+- [7:20] Every từ khoảng 4 người (khi Kate mới vào) nay đã có 30 người.
+- [7:42] Một người trong nhóm kể đã biến khoảng 30.000 lần biên tập cũ của một đồng nghiệp thành một skill (gói hướng dẫn) trong Every Agent.
+- [11:44] Theo thời gian, họ chuyển từ thiết lập nhiều agent sang một agent duy nhất.
+- [13:11] Claude Managed Agents cho họ sẵn sandbox (môi trường cách ly), bộ nhớ và điều khiển phiên làm việc.
+
+## Chưa rõ
+- Vì sao nhóm bỏ cách dùng nhiều agent để chuyển sang một agent?
+- Agent được giữ an toàn bằng cách nào, ví dụ phân quyền dữ liệu giữa các thành viên?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-05-yUuFvL1lK4k.md -->
+
+---
+video: "yUuFvL1lK4k"
+title: "Mods in Claude Code: change how Claude Code works"
+channel: "YouTube @claude"
+published: "2026-10-05"
+collected: "2026-12-26"
+watched: true
+topics: ["hooks", "plugins-and-distribution", "desktop-app"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=yUuFvL1lK4k
+Tóm tắt: Claude Code hỗ trợ mods, là các hàm TypeScript do bạn viết để đổi những gì nó hiển thị, nội dung đưa vào prompt và các tool call (lệnh gọi công cụ). Lydia của Anthropic giới thiệu ba mod cô đã làm rồi dựng lại mod che email từ đầu.
+Nên xem: xem hết · Video dựng một mod từ đầu, từ cấu trúc file đến logic xử lý và cách nạp.
+
+## Điểm chính
+- [0:00] Với mod, bạn đổi trực tiếp cách Claude Code hoạt động: phần hiển thị, nội dung vào prompt, tool call.
+- [0:14] Ba ví dụ: thanh hiện mức dùng context ngay trên ô prompt, khung bên liệt kê agent (bấm một lần để chạy), và che email cho đến khi rê chuột vào.
+- [0:36] Mod là một plugin. Điểm khác duy nhất: hooks.json có thêm khóa modules trỏ tới file TypeScript, và file đó chính là mod.
+- [0:52] Claude Code có vài chục sự kiện nội bộ (gọi tool, kiểm quyền, vẽ tin nhắn, gửi prompt). Mod chen vào các sự kiện này, giống middleware (lớp xử lý chen giữa).
+- [1:10] Hàm xử lý nhận $ (để nói chuyện lại với Claude Code: vẽ giao diện, gọi model, đọc file), e (dữ liệu sự kiện) và next. Giá trị bạn đưa cho next là thứ Claude Code thực sự làm.
+- [2:02] Trong terminal, mở Claude Code với flag --plugin-dir trỏ vào thư mục mod. App desktop không dùng flag, bạn thêm thư mục đó vào file settings toàn cục.
+- [2:16] Mod che email móc vào sự kiện vẽ câu trả lời của Claude. Nó chỉ đổi phần hiển thị: email thật vẫn nằm trong context của model và vẫn đi vào tool call.
+- [3:03] Mod chạy trong sandbox riêng và mọi việc đi qua đối tượng $. Đưa mod vào repo marketplace thì người khác cài được như mọi plugin.
+
+## Làm thử
+- Chạy thử mod trong terminal: claude --plugin-dir mods/context-bar (thay bằng thư mục mod của bạn).
+- Với app desktop, khai báo thư mục mod bằng CLAUDE_CODE_PLUGIN_DIRS trong settings.json toàn cục.
+- Cài mod từ marketplace: /plugin install hide-email@my-mods (tên trong demo, thay bằng mod và marketplace của bạn).
+
+## Chưa rõ
+- Cần phiên bản Claude Code nào để dùng mod?
+- Sandbox của mod cấm cụ thể những gì?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-02-COJAZQM1aeQ.md -->
+
+---
+video: "COJAZQM1aeQ"
+title: "Build an App With Claude Design"
+channel: "YouTube @claude"
+published: "2026-10-02"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants", "desktop-app"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=COJAZQM1aeQ
+Tóm tắt: Nate, designer tại Anthropic, dùng Claude Design (đang gắn nhãn Beta) trong Claude Code để làm phần onboarding (màn hình chào người dùng mới) cho dự án cá nhân. Anh đi từ ý tưởng thô đến prototype (bản mẫu) chạy thử được, rồi bảo Claude build.
+Nên xem: xem hết · Clip ngắn, trình diễn trọn quy trình và cách comment, chỉnh sửa trên bản thiết kế.
+
+## Điểm chính
+- [0:41] Mở Claude Code và kết nối repository của dự án.
+- [0:45] Vào tab Artifacts và tạo một design mới.
+- [0:49] Prompt mẫu trong video: "design a silly onboarding for this app. start from what we have currently" (thiết kế onboarding vui nhộn, bắt đầu từ cái đang có).
+- [0:59] Để lại comment cho Claude biết chỗ nào ổn, chỗ nào chưa; các chi tiết nhỏ thì tự sửa trong editor.
+- [1:13] Yêu cầu Claude biến bản thiết kế thành prototype bấm qua lại được giữa các màn hình.
+- [1:26] Cuối cùng ra lệnh "ok claude. build it." để Claude xây thật.
+
+## Làm thử
+- Kết nối repository trong Claude Code, mở tab Artifacts và tạo design mới.
+- Nhờ Claude đưa ra các phương án, bắt đầu từ giao diện hiện có, rồi comment hoặc tự sửa trong editor.
+- Khi ưng ý, yêu cầu Claude làm click-through prototype trước khi bảo build.
+
+## Chưa rõ
+- Claude Design bản Beta dùng được ở gói nào và có giới hạn gì?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-09-29-_f_rtbW_uFM.md -->
+
+---
+video: "_f_rtbW_uFM"
+title: "Getting started with Claude Tag"
+channel: "YouTube @claude"
+published: "2026-09-29"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-assistants", "memory-and-state"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=_f_rtbW_uFM
+Tóm tắt: Video giới thiệu Claude Tag: thêm Claude vào một channel trong workspace chung của team, ví dụ Slack, để nó theo kịp cả team theo thời gian thực. Nhờ đó bạn không phải chuyển qua lại cửa sổ chat riêng hay chép ngữ cảnh cho Claude.
+Nên xem: đọc tóm tắt là đủ · Đây là video giới thiệu ngắn, các ý chính đã nêu ở đây.
+
+## Điểm chính
+- [0:05] Claude được thêm vào channel của team (ví dụ trên Slack) và làm việc ngay tại đó.
+- [0:40] Trong demo, khi làm việc Claude cho thấy các bước của mình, ví dụ đọc qua 7 thread gần đây.
+- [1:37] Claude lưu thông tin vào bộ nhớ riêng của channel ("channel memory").
+- [2:20] Video nhắc tới gói Team (cho nhóm 2 đến 150 người) và Enterprise (cho doanh nghiệp quy mô lớn).
+
+## Chưa rõ
+- Claude Tag dùng được chính xác ở những gói nào và có tính thêm phí không?
+- Claude đọc được những dữ liệu nào trong workspace, và ai quản lý quyền đó?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-09-25-mQZB0l-rhxE.md -->
+
+---
+video: "mQZB0l-rhxE"
+title: "Building verification loops in Claude Code"
+channel: "YouTube @claude"
+published: "2026-09-25"
+collected: "2026-12-26"
+watched: true
+topics: ["verification-and-review", "skills", "testing-and-qa"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=mQZB0l-rhxE
+Tóm tắt: Claude Code vốn đã tự chạy test, type check và linter. Video chỉ cách cho nó thêm cách tự kiểm chứng kết quả (verification loop): ghi các bước QA của bạn thành skill trong project, để nó làm được xa hơn và bạn đỡ phải trao đổi qua lại.
+Nên xem: xem hết · Video đi trọn một vòng, từ lý do cần kiểm chứng, cách tạo skill đến một ví dụ có số đo trước và sau.
+
+## Điểm chính
+- [0:00] Claude Code làm việc theo vòng lặp: thu thập context, hành động, kiểm chứng việc vừa làm, rồi trả lời.
+- [0:20] Nó tự chạy test, type check và linter, rồi sửa những lỗi các công cụ này bắt được.
+- [0:34] Nếu bạn ghi các bước QA thành quy trình trong project, Claude tự chạy được chúng bằng công cụ như trình duyệt, terminal và iOS simulator.
+- [1:01] Lần đầu dùng skill verify, Claude chạy app và kiểm tra thay đổi ngay trong app, rồi lưu các bước đã chạy được thành skill trong project.
+- [1:15] Có thể mở rộng skill, ví dụ ghi performance trace qua Chrome DevTools MCP để đo layout shift (bố cục trang bị nhảy), một chỉ số trong Core Web Vitals.
+- [1:38] Trong skill, bạn ghi rõ khi nào Claude chạy nó, làm gì khi một bước kiểm tra fail, và bằng chứng nào cho thấy bước đó đã pass.
+- [1:50] Trong ví dụ, chỉ số CLS (đo mức layout shift) giảm từ 0.19 xuống 0.00.
+
+## Làm thử
+- Dùng /verify để Claude chạy app, kiểm tra thay đổi của bạn và lưu các bước chạy được thành skill.
+- Sửa skill đó: ghi khi nào chạy, làm gì khi check fail và bằng chứng nào chứng tỏ check đã pass.
+
+## Chưa rõ
+- Cài và cấp quyền cho Chrome DevTools MCP trong Claude Code như thế nào?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-09-24-S_lzYIvtEaQ.md -->
+
+---
+video: "S_lzYIvtEaQ"
+title: "Patrick Collison on Claude Code at Stripe"
+channel: "YouTube @claude"
+published: "2026-09-24"
+collected: "2026-12-26"
+watched: true
+topics: ["ai-engineering-trends", "subagents-and-orchestration"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=S_lzYIvtEaQ
+Tóm tắt: Patrick Collison, CEO của Stripe, trò chuyện với Boris về cách Stripe xây sản phẩm bằng Claude Code. Khoảng 36% pull request (PR, đề xuất gộp code) của Stripe giờ bắt đầu từ một prompt, và Claude Code làm việc trong một dev box (máy phát triển) cô lập. Video cũng nói cách Stripe giữ độ tin cậy.
+Nên xem: xem vài đoạn · Nghe các đoạn về PR viết bằng AI, Minions và guardrail cho dữ liệu nếu đội bạn cũng cần đưa AI vào quy trình code.
+
+## Điểm chính
+- [0:31] Stripe vận hành các API cốt lõi với độ tin cậy "five and a half nines" (năm số 9 rưỡi), tức là yêu cầu cực kỳ cao.
+- [2:47] Một ví dụ: một người có hơn 600 PR đã được merge, tất cả đều viết bằng AI, và đúng 1 PR phải revert (hoàn tác).
+- [3:09] Minions là một lớp xây thêm bên trên, dùng để điều phối (orchestrate) các VM (máy ảo) bằng prompt gửi từ Slack hoặc giao diện web.
+- [5:37] Từ năm 2017, Stripe đã đầu tư mạnh vào hệ thống gắn nhãn và guardrail (lớp rào chắn) hiểu được ý nghĩa dữ liệu, để bảo vệ dữ liệu.
+- [6:42] Mọi dev box đều cài sẵn Claude Code, và đó là nơi người dùng bình thường tìm đến đầu tiên khi cần làm một việc.
+
+## Chưa rõ
+- Minions được xây bên trên hệ thống nào và hoạt động chi tiết ra sao?
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-09-23-jKRl_CSVxyI.md -->
+
+---
+video: "jKRl_CSVxyI"
+title: "Using Claude Opus 5.5 as your daily driver"
+channel: "YouTube @claude"
+published: "2026-09-23"
+collected: "2026-12-26"
+watched: true
+topics: ["models-and-releases", "token-optimization"]
+review: "Đã đối chiếu với ghi chép từ video."
+---
+
+Video: https://www.youtube.com/watch?v=jKRl_CSVxyI
+Tóm tắt: Video nói về việc dùng Claude Opus 5.5 hàng ngày trong Claude Code: nhanh hơn Opus 5, báo lại việc đã làm rõ hơn và rẻ hơn 20% mỗi token. Video so sánh hai model khi sửa cùng một bug, xem mỗi model tốn hạn mức ra sao và khi nào mức effort medium là đủ.
+Nên xem: xem vài đoạn · Phần đáng xem là so sánh hai model khi sửa cùng một bug.
+
+## Điểm chính
+- [0:01] Opus 5.5 nhanh hơn Opus 5 trên cùng một việc, trả lời ngắn và rõ bước tiếp theo hơn, rẻ hơn 20% mỗi token: 4 USD input và 20 USD output cho mỗi triệu token.
+- [0:10] Gói Pro, Max và Team dùng được nhiều hơn 25% trong hạn mức; mỗi việc rẻ hơn khoảng 40% vì cần ít token hơn để ra kết quả.
+- [1:28] Opus 5.5 mặc định ở mức effort medium. Effort là lượng suy nghĩ model bỏ vào một lượt trước khi hành động.
+- [3:06] Video giới thiệu lệnh `/claude-api prompt-audit`, hữu ích cả khi bạn chỉ dùng Claude Code mà không dùng API.
+
+## Chưa rõ
+- Lệnh `/claude-api prompt-audit` kiểm tra những gì và trả về kết quả ra sao?
+- Loại việc nào thì nên tăng effort cao hơn medium?
 
 ---
 

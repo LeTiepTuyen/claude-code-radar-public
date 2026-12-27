@@ -714,6 +714,134 @@
    "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-12-15-Aq1eIkQQNfk.md"
   },
   {
+   "title": "Xây hệ thống AI review code đáng tin: bài học từ Claude Code Review",
+   "kind": "video-lessons",
+   "date": "2026-12-10",
+   "topics": [
+    "evals",
+    "subagents-and-orchestration",
+    "verification-and-review"
+   ],
+   "about": "Claude Code Review, explained",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-12-10-ghg9q7ptPtg.md"
+  },
+  {
+   "title": "Bài học xây agent trên Claude Platform: tách bộ não khỏi sandbox, nhiều agent và bộ nhớ",
+   "kind": "video-lessons",
+   "date": "2026-11-24",
+   "topics": [
+    "agent-sdk",
+    "memory-and-state",
+    "subagents-and-orchestration"
+   ],
+   "about": "Lessons from building agents on the Claude Platform",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-11-24-8Aoq6mJeAXI.md"
+  },
+  {
+   "title": "Chọn Fable, Opus, Sonnet hay Haiku trong Claude Code, và chia việc giữa chúng",
+   "kind": "video-lessons",
+   "date": "2026-11-11",
+   "topics": [
+    "models-and-releases",
+    "subagents-and-orchestration",
+    "token-optimization"
+   ],
+   "about": "Fable 5.2 or Opus? When to use each model in Claude Code",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-11-11-C33hJGt-ySg.md"
+  },
+  {
+   "title": "Salesforce đưa hàng nghìn kỹ sư lên tự động hoá: đo ROI, nấc trưởng thành và kiểm chứng",
+   "kind": "video-lessons",
+   "date": "2026-11-06",
+   "topics": [
+    "ai-engineering-trends",
+    "evals",
+    "verification-and-review"
+   ],
+   "about": "How Salesforce uses Claude Code",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-11-06-4ZsVR-6YOzs.md"
+  },
+  {
+   "title": "Làm việc chung trên artifact trong Claude: chia quyền, tracker và hỏi tiến độ",
+   "kind": "video-lessons",
+   "date": "2026-11-04",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "Collaborate on artifacts in Claude",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-11-04-kJA3fQnntpY.md"
+  },
+  {
+   "title": "Factory và phần mềm tự vận hành: tạo lòng tin, bài học hiện đại hoá COBOL và harness",
+   "kind": "video-lessons",
+   "date": "2026-10-23",
+   "topics": [
+    "ai-engineering-trends",
+    "harness-engineering"
+   ],
+   "about": "How Factory is building autonomous software with Claude",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-10-23-N6FkmdL0Lg0.md"
+  },
+  {
+   "title": "Giao việc cho Claude Code chạy trên cloud và theo dõi bằng điện thoại",
+   "kind": "video-lessons",
+   "date": "2026-10-13",
+   "topics": [
+    "desktop-app",
+    "headless-and-ci"
+   ],
+   "about": "Coding on the go with Claude Code",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-10-13--OH1y7CjIew.md"
+  },
+  {
+   "title": "Claude Code Projects: giao một mục tiêu, Claude chia việc cho nhiều thread chạy song song",
+   "kind": "video-lessons",
+   "date": "2026-10-09",
+   "topics": [
+    "desktop-app",
+    "headless-and-ci",
+    "subagents-and-orchestration"
+   ],
+   "about": "Getting started with Claude Code Projects",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-10-09-omihvjf0A2k.md"
+  },
+  {
+   "title": "Viết mod cho Claude Code: đổi giao diện, prompt và tool call bằng code TypeScript",
+   "kind": "video-lessons",
+   "date": "2026-10-05",
+   "topics": [
+    "desktop-app",
+    "hooks",
+    "plugins-and-distribution"
+   ],
+   "about": "Mods in Claude Code: change how Claude Code works",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-10-05-yUuFvL1lK4k.md"
+  },
+  {
+   "title": "Dạy Claude Code tự kiểm tra việc của mình bằng skill verify",
+   "kind": "video-lessons",
+   "date": "2026-09-25",
+   "topics": [
+    "skills",
+    "testing-and-qa",
+    "verification-and-review"
+   ],
+   "about": "Building verification loops in Claude Code",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-09-25-mQZB0l-rhxE.md"
+  },
+  {
+   "title": "Stripe giao việc cho Claude Code thế nào mà vẫn giữ được độ tin cậy",
+   "kind": "video-lessons",
+   "date": "2026-09-24",
+   "topics": [
+    "ai-engineering-trends",
+    "headless-and-ci",
+    "planning-and-delegation"
+   ],
+   "about": "Patrick Collison on Claude Code at Stripe",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/video-lessons/2026-09-24-S_lzYIvtEaQ.md"
+  },
+  {
    "title": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6",
    "kind": "videos",
    "date": "2026-12-21",
@@ -806,6 +934,290 @@
    ],
    "about": "",
    "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-14-Vyf_xvsn4Os.md"
+  },
+  {
+   "title": "How to get the most out of Claude Duet",
+   "kind": "videos",
+   "date": "2026-12-12",
+   "topics": [
+    "ai-assistants",
+    "memory-and-state"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-12-GdhaI9s6Unc.md"
+  },
+  {
+   "title": "Claude Code Review, explained",
+   "kind": "videos",
+   "date": "2026-12-10",
+   "topics": [
+    "evals",
+    "subagents-and-orchestration",
+    "verification-and-review"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-10-ghg9q7ptPtg.md"
+  },
+  {
+   "title": "Introducing Explore",
+   "kind": "videos",
+   "date": "2026-12-09",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-12-09-fUFePz0A2bs.md"
+  },
+  {
+   "title": "Lessons from building agents on the Claude Platform",
+   "kind": "videos",
+   "date": "2026-11-24",
+   "topics": [
+    "harness-engineering",
+    "memory-and-state",
+    "subagents-and-orchestration"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-24-8Aoq6mJeAXI.md"
+  },
+  {
+   "title": "Everything new in Claude this month",
+   "kind": "videos",
+   "date": "2026-11-23",
+   "topics": [
+    "ai-assistants",
+    "desktop-app",
+    "models-and-releases"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-23-EuOg5f_Egns.md"
+  },
+  {
+   "title": "Five brand new ways to use Claude at work",
+   "kind": "videos",
+   "date": "2026-11-18",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-18-t2Zo3YAJdj4.md"
+  },
+  {
+   "title": "Building the Claude API for the frontier",
+   "kind": "videos",
+   "date": "2026-11-12",
+   "topics": [],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-12-p2xvJAbF-i4.md"
+  },
+  {
+   "title": "Fable 5.2 or Opus? When to use each model in Claude Code",
+   "kind": "videos",
+   "date": "2026-11-11",
+   "topics": [
+    "models-and-releases",
+    "subagents-and-orchestration",
+    "token-optimization"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-11-C33hJGt-ySg.md"
+  },
+  {
+   "title": "Introducing Claude Whiteboards, Sheets, and Data",
+   "kind": "videos",
+   "date": "2026-11-10",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-10-YewAJPawE7I.md"
+  },
+  {
+   "title": "Your apps have moved into Claude",
+   "kind": "videos",
+   "date": "2026-11-10",
+   "topics": [
+    "ai-assistants",
+    "mcp"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-10-Gy1jSeSzAhk.md"
+  },
+  {
+   "title": "How Salesforce uses Claude Code",
+   "kind": "videos",
+   "date": "2026-11-06",
+   "topics": [
+    "ai-engineering-trends"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-06-4ZsVR-6YOzs.md"
+  },
+  {
+   "title": "Collaborate on artifacts in Claude",
+   "kind": "videos",
+   "date": "2026-11-04",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-04-kJA3fQnntpY.md"
+  },
+  {
+   "title": "Claude's new mobile app updates are here",
+   "kind": "videos",
+   "date": "2026-10-29",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-29-SkpwzfR4A1E.md"
+  },
+  {
+   "title": "How Factory is building autonomous software with Claude",
+   "kind": "videos",
+   "date": "2026-10-23",
+   "topics": [
+    "agent-teams-and-workflows",
+    "ai-engineering-trends",
+    "harness-engineering"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-23-N6FkmdL0Lg0.md"
+  },
+  {
+   "title": "How an Anthropic engineer uses Claude Docs",
+   "kind": "videos",
+   "date": "2026-10-20",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-20-SkFmiMHDN38.md"
+  },
+  {
+   "title": "Coding on the go with Claude Code",
+   "kind": "videos",
+   "date": "2026-10-13",
+   "topics": [
+    "desktop-app",
+    "headless-and-ci"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-13--OH1y7CjIew.md"
+  },
+  {
+   "title": "Getting started with Claude Code Projects",
+   "kind": "videos",
+   "date": "2026-10-09",
+   "topics": [
+    "agent-teams-and-workflows",
+    "planning-and-delegation",
+    "subagents-and-orchestration"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-09-omihvjf0A2k.md"
+  },
+  {
+   "title": "Introducing Claude Dashboards and Claude Motion",
+   "kind": "videos",
+   "date": "2026-10-08",
+   "topics": [
+    "ai-assistants"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-08-en0GuyhieQk.md"
+  },
+  {
+   "title": "What's new in Claude: September recap",
+   "kind": "videos",
+   "date": "2026-10-07",
+   "topics": [
+    "ai-assistants",
+    "models-and-releases"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-07-ICGS7LlRfpI.md"
+  },
+  {
+   "title": "Building secure agents for knowledge work",
+   "kind": "videos",
+   "date": "2026-10-06",
+   "topics": [
+    "agent-sdk",
+    "ai-assistants",
+    "ai-engineering-trends"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-06-z7cNbsr3b5s.md"
+  },
+  {
+   "title": "Mods in Claude Code: change how Claude Code works",
+   "kind": "videos",
+   "date": "2026-10-05",
+   "topics": [
+    "desktop-app",
+    "hooks",
+    "plugins-and-distribution"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-05-yUuFvL1lK4k.md"
+  },
+  {
+   "title": "Build an App With Claude Design",
+   "kind": "videos",
+   "date": "2026-10-02",
+   "topics": [
+    "ai-assistants",
+    "desktop-app"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-10-02-COJAZQM1aeQ.md"
+  },
+  {
+   "title": "Getting started with Claude Tag",
+   "kind": "videos",
+   "date": "2026-09-29",
+   "topics": [
+    "ai-assistants",
+    "memory-and-state"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-09-29-_f_rtbW_uFM.md"
+  },
+  {
+   "title": "Building verification loops in Claude Code",
+   "kind": "videos",
+   "date": "2026-09-25",
+   "topics": [
+    "skills",
+    "testing-and-qa",
+    "verification-and-review"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-09-25-mQZB0l-rhxE.md"
+  },
+  {
+   "title": "Patrick Collison on Claude Code at Stripe",
+   "kind": "videos",
+   "date": "2026-09-24",
+   "topics": [
+    "ai-engineering-trends",
+    "subagents-and-orchestration"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-09-24-S_lzYIvtEaQ.md"
+  },
+  {
+   "title": "Using Claude Opus 5.5 as your daily driver",
+   "kind": "videos",
+   "date": "2026-09-23",
+   "topics": [
+    "models-and-releases",
+    "token-optimization"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-09-23-jKRl_CSVxyI.md"
   }
  ]
 }

@@ -108,13 +108,14 @@ flowchart LR
 
 ## Tự làm thử
 
-1. Trong một thư mục trống, dựng một harness nhỏ:
+1. Dựng một harness nhỏ trong thư mục nháp `~/claude-lab/harness`. Mọi lệnh ghi file đều nằm trong thư mục nháp này. Đừng chạy chúng ở thư mục nhà (`~`): ở đó `.claude/settings.json` là cài đặt thật của bạn.
 
 ```bash
+mkdir -p ~/claude-lab/harness && cd ~/claude-lab/harness
 git init && mkdir -p .claude/rules .claude/hooks .claude/skills/demo
 echo 'Run tests before saying done.' > CLAUDE.md
 echo 'process.exit(0)' > .claude/hooks/check.cjs
-cat > .claude/settings.json <<'EOF'
+cat > ~/claude-lab/harness/.claude/settings.json <<'EOF'
 {
   "permissions": { "deny": ["Bash(git reset --hard *)"] },
   "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [
@@ -124,7 +125,7 @@ cat > .claude/settings.json <<'EOF'
 EOF
 ```
 
-2. Lưu `map.cjs` ở mục Kỹ thuật vào thư mục này.
+2. Lưu `map.cjs` ở mục Kỹ thuật vào thư mục này. Nếu mở cửa sổ Terminal mới, chạy `cd ~/claude-lab/harness` trước các bước sau.
 3. Chạy `node map.cjs . > map.txt`, so từng dòng với file thật.
 4. Đổi `check.cjs` thành `throw new Error('x')`, chạy `echo '{}' | node .claude/hooks/check.cjs; echo $?`. Ghi vào `ARCHITECTURE-MAP.md`: mã này có chặn không?
 5. Viết tiếp `ARCHITECTURE-MAP.md` với các mục `## Chỉ dẫn`, `## Cưỡng chế`, `## Năng lực`, `## Quyền sở hữu`, `## Lời dặn cần thành luật`, kèm một sơ đồ mermaid.
@@ -133,6 +134,7 @@ EOF
 **Xong khi** lệnh này in `XONG`:
 
 ```bash
+cd ~/claude-lab/harness
 grep -q 'PreToolUse \[Bash\]: 1 handler' map.txt && [ "$(grep -c '^## ' ARCHITECTURE-MAP.md)" -ge 5 ] && echo XONG
 ```
 

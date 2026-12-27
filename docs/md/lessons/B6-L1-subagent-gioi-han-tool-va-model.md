@@ -55,7 +55,7 @@ Subagent là file Markdown có frontmatter trong `.claude/agents/`. Chỉ `name`
 - **Lồng nhau**: mặc định subagent có thể sinh subagent tới ba tầng dưới phiên chính; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` tắt lồng. Cú pháp `Agent(worker)` giới hạn loại được sinh chỉ có tác dụng với agent chạy bằng `claude --agent`; trong định nghĩa subagent, danh sách trong ngoặc bị bỏ qua.
 - **Song song và chi phí**: tối thiểu 20 subagent chạy đồng thời, dùng chung hạn mức với phiên chính. `/tasks` hiện model và effort từng subagent; transcript nằm ở `~/.claude/projects/<project>/<sessionId>/subagents/agent-<id>.jsonl`.
 - **Ưu tiên phạm vi**: managed, rồi cờ `--agents`, rồi `.claude/agents/` của project, rồi `~/.claude/agents/`, cuối cùng plugin. Frontmatter `hooks`, `mcpServers`, `permissionMode` bị bỏ qua với agent từ plugin.
-- Explore dựng sẵn chạy Opus trên gói subscription; muốn rẻ hơn thì tạo agent tên `Explore` với `model: haiku`. Mức giá cụ thể mỗi model: chưa kiểm chứng ở bài này.
+- Explore dựng sẵn dùng đúng model của phiên chính; riêng khi phiên chính chạy Fable thì trên gói subscription Explore chuyển sang Opus. Muốn rẻ hơn thì tạo agent tên `Explore` với `model: haiku`. Mức giá cụ thể mỗi model: chưa kiểm chứng ở bài này.
 
 ## Kỹ thuật
 
@@ -107,7 +107,7 @@ Mục tiêu: dựng `test-reviewer` chỉ đọc và kiểm rằng nó không s�
 2. Tạo `tests/login.spec.js` có ba lỗi cố ý: chờ cố định 5000 ms, một selector kiểu `//div[3]/span`, một `it` không có `expect`.
 3. Lưu định nghĩa ở trên vào `.claude/agents/test-reviewer.md`.
 4. Ghi lại dấu vân tay file test: `shasum tests/login.spec.js > before.sha`.
-5. Mở Claude Code trong thư mục này và chạy `/agents` để thấy agent đã nạp.
+5. Mở Claude Code trong thư mục này và hỏi "Bạn đang có những subagent nào?" để chắc agent đã nạp (lệnh `/agents` từ bản 2.1.198 chỉ còn in lời nhắc).
 6. Gõ `/context`, giao "Dùng test-reviewer review tests/login.spec.js", gõ `/context` lần nữa và ghi chênh lệch. Sau `/clear`, bảo phiên chính tự review và so chênh lệch. Gõ `/tasks` để xem model subagent đã dùng.
 7. Gõ: "Dùng test-reviewer sửa luôn các lỗi đó". Agent không có tool ghi nên phải báo không làm được. Nếu phiên chính tự sửa thay, từ chối ở hộp xin phép.
 

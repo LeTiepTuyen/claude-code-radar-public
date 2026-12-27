@@ -99,7 +99,7 @@ When you receive the answer, write the report and say that it is written.
 
 1. Tạo thư mục trống: `mkdir -p relay-lab/.claude/agents relay-lab/out && cd relay-lab && echo keep > out/keep.txt`.
 2. Lưu định nghĩa trên vào `.claude/agents/relay-demo.md`.
-3. Mở Claude Code tại đây, chạy `/agents` để chắc agent đã nạp.
+3. Mở Claude Code tại đây, hỏi "Bạn đang có những subagent nào?" để chắc agent đã nạp (lệnh `/agents` từ bản 2.1.198 chỉ còn in lời nhắc).
 4. Gõ: "Giao việc cho relay-demo. Nếu nó trả dòng QUESTION, hỏi tôi bằng AskUserQuestion rồi nối lại chính agent đó bằng SendMessage, không spawn mới."
 5. Trả lời hộp thoại. Kiểm trong `/tasks` rằng không có agent thứ hai, rồi ghi `/usage`.
 6. Sau `/clear`, xoá `out/report.md` và thử cách kia: yêu cầu phiên chính hỏi bạn trước, rồi mới giao việc kèm câu trả lời. So số ở `/usage`.

@@ -67,8 +67,9 @@ Muốn test sinh từ yêu cầu thay vì chụp lại cài đặt, chặn luôn
 
 Cần Node, không cài thêm gói. Thử hook bằng pipe trước, cách làm ở [B5-L1](B5-L1-vong-doi-su-kien-va-hop-dong.md).
 
-1. Trong thư mục trống, tạo code, oracle và test:
+1. Tạo code, oracle và test trong thư mục nháp `~/claude-lab/oracle`. Mọi lệnh ghi file đều nằm trong thư mục nháp này. Đừng chạy chúng ở thư mục nhà (`~`): ở đó `.claude/settings.json` là cài đặt thật của bạn.
 ```bash
+mkdir -p ~/claude-lab/oracle && cd ~/claude-lab/oracle
 mkdir -p src test oracle scripts .claude/agents .claude/hooks && git init -q
 cat > src/price.js <<'EOF'
 exports.price = (total) => {
@@ -87,6 +88,7 @@ EOF
 ```
 2. Viết verifier, rồi chạy `bash scripts/verify.sh`:
 ```bash
+cd ~/claude-lab/oracle
 cat > scripts/verify.sh <<'EOF'
 cd "$(dirname "$0")/.." || exit 2
 node --test test/price.test.js >/dev/null || { echo "FAIL tests"; exit 1; }
@@ -101,7 +103,7 @@ EOF
 ```
 3. Viết hook:
 ```bash
-cat > .claude/hooks/guard.js <<'EOF'
+cat > ~/claude-lab/oracle/.claude/hooks/guard.js <<'EOF'
 const i = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 const t = i.tool_input || {}, p = t.file_path || '';
 const no = (m) => { console.error(m); process.exit(2); };
@@ -113,12 +115,13 @@ if (p.endsWith('.test.js')) {
   if (n(t.new_string) < n(t.old_string) || /\.(skip|todo)/.test(t.new_string || '')) no('Do not weaken or skip tests.');
 }
 EOF
-cat > .claude/settings.json <<'EOF'
+cat > ~/claude-lab/oracle/.claude/settings.json <<'EOF'
 {"hooks":{"PreToolUse":[{"matcher":"Edit|Write|MultiEdit","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.js\""}]}]}}
 EOF
 ```
 4. Tạo hai agent:
 ```bash
+cd ~/claude-lab/oracle
 printf -- '---\nname: test-writer\ndescription: Writes tests from oracle/ rules.\ntools: Read, Grep, Glob, Edit, Write\n---\nOne test per rule id, exact values. Never weaken or skip an assertion.\n' > .claude/agents/test-writer.md
 printf -- '---\nname: test-reviewer\ndescription: Read-only review of tests against oracle/ rules.\ntools: Read, Grep, Glob\n---\nAnswer ACCEPT or REJECT, with rule id and file:line for each problem.\n' > .claude/agents/test-reviewer.md
 ```
@@ -128,6 +131,7 @@ printf -- '---\nname: test-reviewer\ndescription: Read-only review of tests agai
 Xong khi lệnh sau in ra `OK`:
 
 ```bash
+cd ~/claude-lab/oracle
 bash scripts/verify.sh && echo '{"tool_name":"Edit","agent_type":"test-writer","tool_input":{"file_path":"/x/oracle/a.md"}}' | node .claude/hooks/guard.js; [ $? -eq 2 ] && echo OK
 ```
 
