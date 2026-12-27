@@ -73,9 +73,17 @@
 
 - [Trends 2026-12-23](https://letieptuyen.github.io/claude-code-radar-public/md/trends/2026-12-23.md): Agentic testing; Agent supply chain attack; Loop engineering; Thin harness; Cross-model review; Agent teams; Model routing; Risk-tiered review
 
-## Expert Picks: bài hay trong tuần
+## Expert Picks: bài hay của chuyên gia
 
 - [Expert Picks tuần 2026-W51](https://letieptuyen.github.io/claude-code-radar-public/md/library/2026-W51.md): Top 5 AI Software Development Trends of 2026; How Harbor Became the Standard for AI Agent Evals — Alex Shaw, Manifest; automatically verifying software via loops of agony; NeurIPS 2026 Keynote - Evals: The Rest of the Iceberg and Horizons to Explore; Fragments: December 15
+
+## Repos: repo đang nổi trên GitHub
+
+- [Repos ngày 2026-12-27](https://letieptuyen.github.io/claude-code-radar-public/md/repos/2026-12-27.md): Thysrael/Horizon; kalil0321/reverse-api-engineer; Leonxlnx/cinetic; google/or-tools; anthropics/rattle
+
+## Mổ xẻ: một repo của tuần
+
+- [Mổ xẻ Thysrael/Horizon](https://letieptuyen.github.io/claude-code-radar-public/md/repo-studies/2026-W52.md): Horizon gom tin từ nhiều nguồn, để AI chấm điểm theo profile viết bằng Markdown, rồi soạn bản tin.
 
 ## Bài học từ video của Claude
 

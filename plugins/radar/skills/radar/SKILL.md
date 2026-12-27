@@ -19,7 +19,8 @@ Notes in Vietnamese, each with links to its sources. They sit in `reference/`, n
 | `reference/lessons/` | Lessons on instructions, planning, skills, MCP, plugins, hooks, multi-agent work, memory, CI and agent teams |
 | `reference/news/` | Daily news on Claude Code, Claude, ChatGPT and Gemini |
 | `reference/trends/` | What is rising in agentic AI, what is doubtful, what to do about it |
-| `reference/library/` | Weekly digest of expert articles |
+| `reference/library/` | Digests of expert articles |
+| `reference/repos/`, `reference/repo-studies/` | Trending GitHub repositories: purpose, what to learn, cautions; one is studied in depth each week. Written from the README, never run |
 | `reference/video-lessons/`, `reference/videos/` | Lessons and short notes from the official Claude channel |
 | `reference/glossary.md` | Terms, English to Vietnamese |
 

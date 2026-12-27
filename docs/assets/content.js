@@ -79,6 +79,13 @@ Martin Fowler ghi lại vài buổi thảo luận mở ở Thoughtworks Future o
   - gemini.google.com
   - cloud.google.com
   - aistudio.google.com
+- id: testing
+  vi: Công cụ kiểm thử
+  en: Test tools
+  hosts:
+  - playwright.dev
+  - appium.io
+  - webdriver.io
 news_categories:
 - id: model
   vi: Model
