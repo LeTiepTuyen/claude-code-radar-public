@@ -1,5 +1,5 @@
 {
- "latest": "2026-12-25",
+ "latest": "2026-12-28",
  "language": "vi",
  "notes": [
   {
@@ -527,6 +527,16 @@
    "url": "https://letieptuyen.github.io/claude-code-radar-public/md/lessons/CD-L2-mcp-gateway-gom-skill-tool-api.md"
   },
   {
+   "title": "Tin ngày 2026-12-28",
+   "kind": "news",
+   "date": "2026-12-28",
+   "topics": [
+    "models-and-releases"
+   ],
+   "about": "",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-28.md"
+  },
+  {
    "title": "Tin ngày 2026-12-25",
    "kind": "news",
    "date": "2026-12-25",
@@ -610,6 +620,27 @@
    "url": "https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-18.md"
   },
   {
+   "title": "Trends 2026-12-28",
+   "kind": "trends",
+   "date": "2026-12-28",
+   "topics": [
+    "agent-teams-and-workflows",
+    "harness-engineering",
+    "headless-and-ci",
+    "instructions-and-rules",
+    "mcp",
+    "models-and-releases",
+    "permissions-and-safety",
+    "plugins-and-distribution",
+    "skills",
+    "subagents-and-orchestration",
+    "token-optimization",
+    "verification-and-review"
+   ],
+   "about": "Loop engineering; Risk-tiered review; Thin harness; Skills làm đơn vị đóng gói; Credential gateway cho agent; Agent teams; Model routing; Refusal fallback",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/trends/2026-12-28.md"
+  },
+  {
    "title": "Trends 2026-12-23",
    "kind": "trends",
    "date": "2026-12-23",
@@ -632,6 +663,19 @@
    "url": "https://letieptuyen.github.io/claude-code-radar-public/md/trends/2026-12-23.md"
   },
   {
+   "title": "Expert Picks tuần 2026-W52",
+   "kind": "library",
+   "date": "2026-W52",
+   "topics": [
+    "hooks",
+    "instructions-and-rules",
+    "planning-and-delegation",
+    "verification-and-review"
+   ],
+   "about": "AI đang đưa chúng ta quay lại Waterfall, hay làm Agile rẻ hơn?; Claude Code với WordPress: quy trình lập trình theme, plugin và sửa site an toàn",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/library/2026-W52.md"
+  },
+  {
    "title": "Expert Picks tuần 2026-W51",
    "kind": "library",
    "date": "2026-W51",
@@ -646,6 +690,14 @@
    ],
    "about": "Top 5 AI Software Development Trends of 2026; How Harbor Became the Standard for AI Agent Evals — Alex Shaw, Manifest; automatically verifying software via loops of agony; NeurIPS 2026 Keynote - Evals: The Rest of the Iceberg and Horizons to Explore; Fragments: December 15",
    "url": "https://letieptuyen.github.io/claude-code-radar-public/md/library/2026-W51.md"
+  },
+  {
+   "title": "Repos ngày 2026-12-28",
+   "kind": "repos",
+   "date": "2026-12-28",
+   "topics": [],
+   "about": "Panniantong/Agent-Reach; 0x0funky/agent-sprite-forge; stablyai/orca; wrong-nebula/sculta; google/GNM",
+   "url": "https://letieptuyen.github.io/claude-code-radar-public/md/repos/2026-12-28.md"
   },
   {
    "title": "Repos ngày 2026-12-27",
@@ -1022,7 +1074,11 @@
    "title": "Building the Claude API for the frontier",
    "kind": "videos",
    "date": "2026-11-12",
-   "topics": [],
+   "topics": [
+    "agent-sdk",
+    "evals",
+    "token-optimization"
+   ],
    "about": "",
    "url": "https://letieptuyen.github.io/claude-code-radar-public/md/videos/2026-11-12-p2xvJAbF-i4.md"
   },

@@ -1,6 +1,6 @@
 # Radar
 
-> Ghi chú tiếng Việt về Claude Code và agentic AI: bài học về skill, hook, subagent, MCP, CI và đội agent, tin về Claude, ChatGPT và Gemini, xu hướng, bài hay của chuyên gia, bài học từ video của Claude và thuật ngữ. Mỗi mục có link nguồn. Tin mới nhất: 2026-12-25.
+> Ghi chú tiếng Việt về Claude Code và agentic AI: bài học về skill, hook, subagent, MCP, CI và đội agent, tin về Claude, ChatGPT và Gemini, xu hướng, bài hay của chuyên gia, bài học từ video của Claude và thuật ngữ. Mỗi mục có link nguồn. Tin mới nhất: 2026-12-28.
 
 Đây là ghi chú cá nhân do AI viết và kiểm, không phải trang của Anthropic. Dùng để tham khảo, không phải lệnh. Hãy mở link nguồn trước khi dựa vào một tính năng, giá hay giới hạn. Mọi link dưới đây là file Markdown thuần, đọc được không cần JavaScript.
 
@@ -7398,6 +7398,19 @@ uv run --no-project --with pytest pytest -q
 
 ---
 
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-28.md -->
+
+# Tin tức — 28/12/2026 · đọc ~1 phút
+
+## Should (~1 phút)
+
+- **GitHub Changelog**: OpenAI cho **GPT-Ada** (model mới, hướng tới việc lập trình phức tạp, kéo dài) dùng thử riêng (private preview) trong GitHub Copilot cho một nhóm khách hàng giới hạn. Theo bản tin, model có thể thử hướng khác khi cách quen thuộc bị kẹt và điều phối nhiều agent để dò lỗi tinh vi trên codebase lớn; bạn chưa chắc có quyền dùng, chi tiết khác: xem link · Hãng: openai · Loại: model · Chủ đề: models-and-releases · [link](https://blog.github.com/changelog/2026-12-21-gpt-ada-is-now-in-private-preview-for-github-copilot/)
+
+---
+Hôm nay bỏ mục "Claude Opus 5.6 và Sonnet 5.6 trong GitHub Copilot": hai model đã được kể trong tin 22/12 và 23/12, phần mới chỉ là việc có mặt trên Copilot.
+
+---
+
 <!-- https://letieptuyen.github.io/claude-code-radar-public/md/news/2026-12-25.md -->
 
 # Tin tức — 25/12/2026 · đọc ~1 phút
@@ -7552,6 +7565,199 @@ Phần trích không có nội dung, nên chỉ biết tiêu đề: **MCP Tasks*
 
 ---
 
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/trends/2026-12-28.md -->
+
+---
+date: 2026-12-28
+items: 8
+---
+
+## Loop engineering
+Mã: loop-engineering
+Giai đoạn: đang lên
+Tóm tắt: Thay vì nhắc agent từng lượt, bạn thiết kế một vòng lặp tự chạy, tự kiểm điểm số hoặc test, và biết lúc nào phải dừng.
+Nên làm: học ngay
+Chủ đề: harness-engineering, verification-and-review, headless-and-ci
+
+### Là gì
+**Loop engineering** (thiết kế vòng lặp cho agent): hệ thống gọi agent, kiểm kết quả bằng máy, ghi trạng thái, rồi quyết định chạy tiếp, dừng hay hỏi người. **Hill climbing** (leo đồi) là một dạng: mỗi lần đổi một thứ, giữ thay đổi nếu điểm eval tăng.
+
+### Vì sao nổi lên
+Nhiều người độc lập cùng dựng vòng lặp trong tuần qua: một bài của Geoffrey Huntley về vòng kiểm chứng phần mềm do AI viết, video của Anthropic về hill climbing với Claude Code, repo agent-autoloop (agent tự nhận việc nền, chỉ hỏi bạn khi chưa chắc) và hướng dẫn "persistent agents" của LangChain.
+
+### Điều còn ngờ
+Điều kiện dừng là một điểm số thì điểm số có thể đánh lừa. Chính video của Anthropic nói có năm vấn đề phổ biến khiến điểm eval sai lệch, và một bài InfoQ cùng tuần nói LLM judge che giấu được nhiều lỗi. LangChain cũng bán nền tảng cho các agent chạy lâu, nên bài của họ không đủ để chứng minh.
+
+### Bằng chứng
+- [automatically verifying software via loops of agony](https://ghuntley.com/agony/) · Geoffrey Huntley · 2026-12-14 · chuyên gia
+- [Hill climbing with Claude Code](https://www.youtube.com/watch?v=rjI-Xieb9v8) · YouTube @claude · 2026-12-15 · chính hãng
+- [KKKKhazix/agent-autoloop](https://github.com/KKKKhazix/agent-autoloop) · GitHub · 2026-11-03 · mã nguồn
+- [Building Persistent Agents](https://www.langchain.com/blog/building-persistent-agents) · LangChain blog · 2026-12-23 · chính hãng
+- [Article: Your Evals Are Lying to You: Debugging LLM-as-Judge and RAG Evaluations Before Wrong Answers Ship](https://www.infoq.com/articles/your-evals-are-lying-to-you-debugging-llm-as-judge-and-rag/) · InfoQ AI · 2026-12-23 · chuyên gia
+
+## Risk-tiered review
+Mã: risk-tiered-review
+Giai đoạn: đang lên
+Tóm tắt: Agent viết nhanh hơn người đọc kịp, nên AI review phần lớn thay đổi và người dành thời gian cho phần rủi ro cao.
+Nên làm: học ngay
+Chủ đề: verification-and-review, permissions-and-safety
+
+### Là gì
+**Risk-tiered review** (review theo mức rủi ro): kiểm tra tự động và AI reviewer lo thay đổi nhỏ, người đọc kỹ thay đổi chạm vào chỗ nguy hiểm. Kết quả test đi kèm mỗi pull request làm bằng chứng. Đây là cách gọi của radar; các nguồn dưới đây mô tả cùng ý.
+
+### Vì sao nổi lên
+Anthropic nói agent viết nhiều code hơn ai đọc nổi từng dòng, và đã có sản phẩm Code Review. Uber kể AI reviewer xem 90% trong 65.000 diff mỗi tuần. Khách của Greptile cho bot quyền merge pull request trước cả khi hãng cho phép. Databricks trình bày vòng review ra thẳng bản sửa đã test.
+
+### Điều còn ngờ
+Hầu hết là lời kể của chính công ty bán hoặc dùng công cụ, chưa có số đo độc lập. Một bài InfoQ cùng tuần cảnh báo: khi code viết ra nhanh, vấn đề là có ai biết nó đúng không, và LLM judge có thể che lỗi. Người xây Greptile cũng thừa nhận họ biết nhiều cách bot có thể sai.
+
+### Bằng chứng
+- [The Death of Human Code Review? — Greptile CEO Daksh Gupta](https://latent.space/p/greptile/) · Latent Space (swyx) · 2026-12-24 · chuyên gia
+- [Running agents across Uber](https://www.youtube.com/watch?v=H7RaHot-U7s) · YouTube @claude · 2026-12-18 · chính hãng
+- [Claude Code Review, explained](https://www.youtube.com/shorts/FGnR--LaNJM) · YouTube @claude · 2026-12-11 · chính hãng
+- [Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks](https://www.youtube.com/watch?v=TqWEJhxcWzk) · YouTube AI Engineer · 2026-12-13 · chính hãng
+- [Article: Your Evals Are Lying to You: Debugging LLM-as-Judge and RAG Evaluations Before Wrong Answers Ship](https://www.infoq.com/articles/your-evals-are-lying-to-you-debugging-llm-as-judge-and-rag/) · InfoQ AI · 2026-12-23 · chuyên gia
+
+## Thin harness
+Mã: thin-harness
+Giai đoạn: đang lên
+Tóm tắt: Model mạnh hơn thì gỡ bớt chỉ dẫn và nghi thức thừa, chỉ giữ những gì kiểm soát được bằng code.
+Nên làm: thử
+Chủ đề: harness-engineering, instructions-and-rules
+
+### Là gì
+**Thin harness** (bộ khung mỏng quanh model): bớt các câu dặn như "kiểm tra lại hai lần" và danh sách bước cứng, giữ phần chặn thật như quyền, sandbox, test và hook. Đây là bước tiếp theo của **harness engineering** (thiết kế lớp bọc quanh model), sau giai đoạn thêm thật nhiều luật.
+
+### Vì sao nổi lên
+Anthropic viết rằng best practice đã chuyển từ prompt sang cách bạn thiết lập môi trường chạy. Repo FreeHand của Microsoft chỉ giữ một tool bash và prompt khoảng 200 từ. Trên Hacker News, bài "Bash is the only tool a coding agent needs" có 118 bình luận. Một bài Lobsters đo mức tuân thủ AGENTS.md của 19 model.
+
+### Điều còn ngờ
+Mỏng không phải lúc nào cũng tốt. Mô tả của FreeHand nói workflow dựng sẵn vẫn giúp model yếu hơn, chỉ cản model hàng đầu. Tức là kết luận phụ thuộc model bạn dùng. Phần lớn nguồn là bài quan điểm, nên hãy đo trên việc của bạn trước khi gỡ.
+
+### Bằng chứng
+- [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/) · claude.dev · 2026-12-16 · chính hãng
+- [microsoft/FreeHand](https://github.com/microsoft/FreeHand) · GitHub · 2026-11-17 · mã nguồn
+- [Bash is the only tool a coding agent needs](https://ytimesy.com/blog/bash-only) · Hacker News · 2026-12-26 · cộng đồng
+- [Test of 19 LLMs for compliance with AGENTS.md to stop AI-slop](https://blog.goose.love/posts/agents-md-benchmarks/) · Lobsters · 2026-12-07 · cộng đồng
+
+## Skills làm đơn vị đóng gói
+Mã: skills-as-packaging
+Giai đoạn: phổ biến
+Tóm tắt: Một khả năng chuyên biệt giờ thường được đóng thành một Agent Skill để cài vào Claude Code, Codex hay Cursor.
+Nên làm: thử
+Chủ đề: skills, plugins-and-distribution
+
+### Là gì
+**Agent Skill** (gói hướng dẫn, script và tài nguyên mà agent nạp khi cần) là cách đóng gói quen thuộc: một thư mục có SKILL.md. Điều mới là nhiều dự án phát hành thẳng một skill làm sản phẩm, và skill có thể đi kèm MCP server.
+
+### Vì sao nổi lên
+Anthropic đưa tính năng skill từ MCP server lên bản chính thức. Repo của nhiều tác giả khác nhau đóng gói skill (animation, sửa giao diện "trông như AI làm") và ghi rõ chạy được trên nhiều agent. Một công cụ như ratchet còn kiểm các quy tắc trong SKILL.md bằng luật cố định. Blog tiếng Việt cũng dạy viết skill.
+
+### Điều còn ngờ
+Số sao chỉ cho biết sự chú ý, chưa nói skill có tốt không. Nhiều repo nổi nhất thiên về video và hoạt hình, không phải kỹ thuật. Việc phải có công cụ như ratchet gợi ý rằng skill viết bằng chữ không phải lúc nào cũng được agent theo. Cài skill lạ cũng là rủi ro bảo mật.
+
+### Bằng chứng
+- [Skills from MCP servers are now generally available](https://claude.com/changelog/skills-from-mcp-servers-are-generally-available) · claude.com changelog · 2026-12-19 · chính hãng
+- [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) · GitHub · 2026-12-06 · mã nguồn
+- [erkamyaman/unslop-anything](https://github.com/erkamyaman/unslop-anything) · GitHub · 2026-11-09 · mã nguồn
+- [itsthecsguy/ratchet](https://github.com/itsthecsguy/ratchet) · GitHub · 2026-11-28 · mã nguồn
+- [Agent Skills cho WordPress: dạy Claude quy ước dự án để code đúng ngay lần đầu](https://arealisticdreamer.com/claude-wordpress-skill/) · Toàn Bùi (A Realistic Dreamer) · 2026-12-28 · chuyên gia
+
+## Credential gateway cho agent
+Mã: agent-credential-gateway
+Giai đoạn: mới nổi
+Tóm tắt: Khóa và quyền của tool được giữ ở một lớp trung gian ngoài agent, nên agent không tự cầm bí mật.
+Nên làm: theo dõi
+Chủ đề: permissions-and-safety, mcp
+
+### Là gì
+**Credential gateway** (cổng giữ thông tin xác thực): agent gọi tool qua một proxy hoặc gateway. Proxy giữ khóa thật, áp chính sách, hỏi duyệt và ghi lại vết, nên agent hay một lệnh bị tiêm vào cũng không đọc được bí mật. Đây là **least privilege** (cấp quyền tối thiểu) làm bằng hạ tầng.
+
+### Vì sao nổi lên
+Hai hãng ra sản phẩm trong cùng tuần: Agent Proxy tự host cho Claude Code (beta), có phần giữ giá trị khóa phía proxy, và LangSmith Tool Gateway (public beta). Talk của Composio cũng dựa trên quyền phạm vi hẹp và phòng prompt injection. Một bài khác so các model làm "bouncer" cho mỗi lần gọi tool.
+
+### Điều còn ngờ
+Hai sản phẩm chính đều của hãng bán chính giải pháp này, và chưa có số liệu cho thấy chúng chặn được tấn công thật. Bài về "bouncer" có tựa nói một model bị rò và một model tốn gấp đôi chi phí, nên lớp bảo vệ cũng chưa hoàn hảo.
+
+### Bằng chứng
+- [The self-hosted Agent Proxy for Claude Code is now available in beta](https://claude.com/changelog/proxy-for-self-hosted-claude-code) · claude.com changelog · 2026-12-18 · chính hãng
+- [Credentials for the self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-credentials.md) · Claude Code docs (new pages) · không rõ · chính hãng
+- [LangSmith Tool Gateway: Secure, governed tool use for agents](https://www.langchain.com/blog/langsmith-tool-gateway) · LangChain blog · 2026-12-20 · chính hãng
+- [Decision Models for Security: Gemini Leads, Jev Is Leaky and Clef Costs Double](https://latent.space/p/decision-models-security/) · Latent Space (swyx) · 2026-12-10 · chuyên gia
+- [What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio](https://www.youtube.com/watch?v=UexsaUJzmjg) · YouTube AI Engineer · 2026-12-12 · chính hãng
+
+## Agent teams
+Mã: agent-teams
+Giai đoạn: đang lên
+Tóm tắt: Một agent chính chia việc, mở các phiên khác và gom kết quả; công cụ cho kiểu làm này đang mọc nhanh nhưng bằng chứng về lợi ích còn mỏng.
+Nên làm: theo dõi
+Chủ đề: agent-teams-and-workflows, subagents-and-orchestration
+
+### Là gì
+**Agent team** (đội agent): nhiều agent có context riêng, chia việc qua danh sách việc chung và kiểm lẫn nhau. Khác với subagent chỉ báo cáo cho một agent chính. **Software factory** (nhà máy phần mềm) là cách Databricks gọi đội này khi chạy ở quy mô công ty.
+
+### Vì sao nổi lên
+Talk của Anthropic cho thấy một phiên Claude Code chia việc, mở bảy phiên khác và kiểm kết quả. Databricks mô tả agent chính điều phối các agent theo vai qua một bảng ticket. Repo shift chạy nhiều bản vá đua nhau trong git worktree, còn Lovable chọn bản thắng trong 100 agent bằng cách loại bản không biên dịch.
+
+### Điều còn ngờ
+Databricks nêu nút thắt chính là mức sẵn sàng của codebase, và khoản tiết kiệm khoảng 30% đến từ chọn model chứ không phải từ đội agent. Cách lọc của Lovable chỉ hợp khi có kiểm tra rẻ và rõ như biên dịch. Chưa thấy số đo độc lập cho việc viết test.
+
+### Bằng chứng
+- [Eight Claude Code Sessions, One Conversation](https://www.youtube.com/shorts/CFDid-L4ZOE) · YouTube AI Engineer · 2026-12-26 · chuyên gia
+- [QCon AI NY 2026: from One Agent to a Software Factory: Scaling AI Coding Agents across Your Org](https://www.infoq.com/news/2026/12/databricks-software-factory/) · InfoQ AI · 2026-12-23 · chuyên gia
+- [chen9965/shift](https://github.com/chen9965/shift) · GitHub · 2026-11-30 · mã nguồn
+- [Inside Lovable: Engineering the $13B Vibe Coding Machine — A Latent Space × Syntax.fm Special](https://latent.space/p/lovable/) · Latent Space (swyx) · 2026-12-10 · chuyên gia
+
+## Model routing
+Mã: model-routing
+Giai đoạn: đang lên
+Tóm tắt: Chọn model và mức suy nghĩ theo từng việc: model mạnh dẫn dắt và phán xét, model rẻ hoặc chuyên biệt làm phần còn lại.
+Nên làm: thử
+Chủ đề: token-optimization, subagents-and-orchestration, models-and-releases
+
+### Là gì
+**Model routing** (định tuyến model): mỗi việc đi tới model vừa sức, kèm mức **effort** (công sức suy nghĩ) phù hợp. Nó thường nằm trong cùng một hãng, nhưng giờ cũng có công cụ chọn giữa nhiều hãng.
+
+### Vì sao nổi lên
+GitHub nói Copilot Fusion gộp nhiều model, đổi mức suy luận theo từng lượt và tối ưu prompt cache để giảm chi phí. Databricks báo khoảng 30% tiết kiệm nhờ routing. Uber ghép mỗi việc với model Claude phù hợp. LangChain nói model raven-1 đạt 90% độ chính xác của Opus 5.5 với giá rẻ hơn 450 lần khi chấm quỹ đạo agent.
+
+### Điều còn ngờ
+Các con số đều do chính công ty công bố, và raven-1 chỉ chuyên cho việc chấm. Đổi model cũng có giá: ghi chú phát hành của Anthropic cảnh báo code viết cho Opus 5.5 có thể hỏng trên Opus 5.6. Hacker News lại đầy người tính chuyển sang công cụ khác vì lý do khác, không phải vì chi phí.
+
+### Bằng chứng
+- [Copilot Fusion Optimizes Each Turn of an Agentic Coding Task to Reduce Costs](https://www.infoq.com/news/2026/12/copilot-fusion-orchestration/) · InfoQ AI · 2026-12-20 · chuyên gia
+- [QCon AI NY 2026: from One Agent to a Software Factory: Scaling AI Coding Agents across Your Org](https://www.infoq.com/news/2026/12/databricks-software-factory/) · InfoQ AI · 2026-12-23 · chuyên gia
+- [Running agents across Uber](https://www.youtube.com/watch?v=H7RaHot-U7s) · YouTube @claude · 2026-12-18 · chính hãng
+- [raven-1: a model for evaluating agent trajectories](https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories) · LangChain blog · 2026-12-20 · chính hãng
+- [Claude Platform release notes: 2026-12-21](https://platform.claude.com/docs/en/release-notes/overview) · Claude Platform release notes · 2026-12-21 · chính hãng
+- [Ask HN: Where did you move to from Claude Code](https://news.ycombinator.com/item?id=51002896) · Hacker News · 2026-12-22 · cộng đồng
+
+## Refusal fallback
+Mã: refusal-fallback
+Giai đoạn: mới nổi
+Tóm tắt: Sau đợt Claude từ chối một số việc, người dùng bắt đầu dựng đường lui sang model khác để công việc không bị chặn.
+Nên làm: theo dõi
+Chủ đề: models-and-releases, permissions-and-safety
+
+### Là gì
+**Refusal** (model từ chối làm việc) trở thành rủi ro vận hành: một quy trình đang chạy bỗng bị chặn. **Fallback** (đường lui) là tự động chuyển sang model hoặc công cụ khác khi gặp từ chối, thay vì dừng.
+
+### Vì sao nổi lên
+Sau khi Anthropic ra Opus 5.6 và Sonnet 5.6 cùng các hạn chế mới về nghiên cứu AI, nhiều bài trên Hacker News đạt hàng nghìn điểm: Claude không chịu kiểm XSS trên chính website của người dùng, người hỏi nên chuyển sang đâu. Một plugin cho Claude Code, Pi và OpenCode tự đổi model khi bị từ chối. Latent Space gọi làn sóng phản ứng là #DeClaude.
+
+### Điều còn ngờ
+Các tựa chỉ là phản ánh của người dùng; chưa rõ từ chối do chính sách nào. Anthropic nói họ chỉ chặn nghiên cứu pretraining trên Opus kế tiếp và làm chậm tiến bộ về nghiên cứu LLM, không nói gì về kiểm thử bảo mật. Cũng chưa có số liệu bao nhiêu người thật sự đổi công cụ.
+
+### Bằng chứng
+- [Claude won't finish an XSS audit on my own website without “Defense Access”](https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27) · Hacker News · 2026-12-22 · cộng đồng
+- [Ask HN: Where did you move to from Claude Code](https://news.ycombinator.com/item?id=51002896) · Hacker News · 2026-12-22 · cộng đồng
+- [Show HN: Pi, Claude Code and OpenCode plugin that switches when you hit refusals](https://github.com/day50-dev/unrefuse) · Hacker News · 2026-12-22 · cộng đồng
+- [Anthropic debuts new models with controversial restrictions on AI research](https://www.theverge.com/ai-artificial-intelligence/1060317/claude-opus-sonnet-5-6-ai-restrictions) · The Verge AI · 2026-12-21 · báo chí
+- [[AINews] Claude Opus 5.6 and Sonnet 5.6 deliver SOTA LLM -and- 10x drop in cost of intelligence, amid #DeClaude controversy](https://latent.space/p/ainews-claude-opus-sonnet-5-6/) · Latent Space (swyx) · 2026-12-22 · chuyên gia
+- [Expanding our safeguards on AI research](https://www.anthropic.com/news/expanding-safeguards-ai-research) · Anthropic News (mirror) · 2026-12-18 · chính hãng
+
+---
+
 <!-- https://letieptuyen.github.io/claude-code-radar-public/md/trends/2026-12-23.md -->
 
 ---
@@ -7563,7 +7769,7 @@ items: 8
 Mã: agentic-testing
 Giai đoạn: đang lên
 Tóm tắt: Agent tự điều khiển app trên trình duyệt hoặc điện thoại để tìm lỗi, rồi để lại một test chạy được mà không cần agent.
-Nên làm: thử · Trên một app demo, cho Claude Code đi một luồng đăng nhập bằng `npx wdio session`, xuất thành spec, rồi chạy spec đó 10 lần không có agent và đếm số lần hỏng.
+Nên làm: thử
 Chủ đề: testing-and-qa, mcp
 
 ### Là gì
@@ -7586,7 +7792,7 @@ Agent chạy không tất định và có thể báo lỗi sai. Chính README c�
 Mã: agent-supply-chain-security
 Giai đoạn: đang lên
 Tóm tắt: Skill và file cấu hình cho agent đã thành đường phát tán mã độc, chỉ cần cài một skill hay mở một repo lạ là đủ.
-Nên làm: học ngay · Trước khi cài skill hoặc mở repo của người khác, đọc `.claude/settings.json`, các hook và script của nó; gỡ những skill bạn không dùng.
+Nên làm: học ngay
 Chủ đề: permissions-and-safety, plugins-and-distribution
 
 ### Là gì
@@ -7609,7 +7815,7 @@ Hai báo cáo đều của công ty bán công cụ quét, và chưa rõ có bao
 Mã: loop-engineering
 Giai đoạn: đang lên
 Tóm tắt: Thay vì nhắc agent từng lượt, bạn thiết kế một vòng lặp tự chạy, tự kiểm và biết lúc nào phải dừng.
-Nên làm: học ngay · Viết một vòng lặp có điểm dừng máy kiểm được: sửa một spec hỏng, chạy lại, dừng khi xanh 3 lần liền hoặc sau 3 lần thử, rồi báo cho bạn.
+Nên làm: học ngay
 Chủ đề: harness-engineering, verification-and-review, headless-and-ci
 
 ### Là gì
@@ -7632,7 +7838,7 @@ Một nghiên cứu xem 36.710 repo chỉ thấy 217 repo có vòng lặp tự c
 Mã: thin-harness
 Giai đoạn: đang lên
 Tóm tắt: Model mạnh hơn thì gỡ bớt chỉ dẫn và nghi thức thừa, chỉ giữ những gì kiểm soát được bằng code.
-Nên làm: thử · Chạy `/doctor prompt-audit`, bỏ một nhóm chỉ dẫn, rồi làm lại hai hoặc ba việc thật để so tỉ lệ đạt và chi phí.
+Nên làm: thử
 Chủ đề: harness-engineering, instructions-and-rules, prompt-engineering
 
 ### Là gì
@@ -7655,7 +7861,7 @@ Harness vẫn quan trọng. Chính FreeHand cho biết harness chính hãng th�
 Mã: cross-model-review
 Giai đoạn: đang lên
 Tóm tắt: Một model viết, model của hãng khác review; đây là phần có thật nhất của ý tưởng "nhiều model nhiều hãng làm chung".
-Nên làm: thử · Với 5 diff không nhạy cảm, cho một phiên Claude mới và một model hãng khác cùng review, rồi đếm số lỗi đúng mà chỉ một bên tìm ra.
+Nên làm: thử
 Chủ đề: verification-and-review, agent-teams-and-workflows
 
 ### Là gì
@@ -7677,7 +7883,7 @@ Ghép đôi có chiều. Trong thí nghiệm trên 116 bài toán, Claude review
 Mã: agent-teams
 Giai đoạn: mới nổi
 Tóm tắt: Nhiều agent chia việc và nhắn tin cho nhau rất ấn tượng khi trình diễn, nhưng đội trộn model của nhiều hãng vẫn là hướng hẹp.
-Nên làm: theo dõi · Nếu tò mò, cho một đội ba agent chỉ đọc cùng điều tra một test flaky theo ba giả thuyết, rồi so chi phí và kết luận với một phiên đơn.
+Nên làm: theo dõi
 Chủ đề: agent-teams-and-workflows, subagents-and-orchestration
 
 ### Là gì
@@ -7701,7 +7907,7 @@ Tính năng agent teams của Claude Code vẫn là thử nghiệm và tắt s�
 Mã: model-routing
 Giai đoạn: đang lên
 Tóm tắt: Chọn model và mức suy nghĩ theo từng việc: model mạnh dẫn dắt và phán xét, model rẻ đi tìm và đọc.
-Nên làm: thử · Đặt model rẻ cho một subagent chuyên đọc log, chạy 5 lần, rồi so chi phí và kết quả với model chính.
+Nên làm: thử
 Chủ đề: token-optimization, subagents-and-orchestration, models-and-releases
 
 ### Là gì
@@ -7723,7 +7929,7 @@ Chi phí token tăng theo số agent, còn lựa chọn model thì nhiều hơn,
 Mã: risk-tiered-review
 Giai đoạn: mới nổi
 Tóm tắt: Agent viết nhanh hơn người đọc kịp, nên máy duyệt thay đổi ít rủi ro và người dành thời gian cho phần rủi ro cao.
-Nên làm: học ngay · Viết ba dòng cho repo của bạn: thư mục nào chỉ cần check xanh, thư mục nào bạn phải đọc, và mỗi thay đổi phải kèm bằng chứng gì.
+Nên làm: học ngay
 Chủ đề: verification-and-review, permissions-and-safety
 
 ### Là gì
@@ -7740,6 +7946,52 @@ Kết quả tốt của Anthropic dựa trên bộ công cụ nội bộ lớn, 
 - [Agents write code faster than we can review it](https://extra.dev/blog/agents-write-code-faster-than-we-can-review-it) · Extra.dev · 2026-11-18 · chuyên gia
 - [Harvard researchers find AI coding agents shifted the bottleneck to code review](https://complexdiscovery.com/harvard-researchers-find-ai-coding-agents-shifted-the-bottleneck-to-code-review/) · ComplexDiscovery · 2026-10-13 · báo chí
 - [Harvard researchers find AI coding agents shifted the bottleneck to code review (thảo luận)](https://news.ycombinator.com/item?id=50538303) · Hacker News · 2026-11-17 · cộng đồng
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/library/2026-W52.md -->
+
+---
+week: 2026-W52
+generated: 2026-12-28
+items: 2
+---
+
+## AI đang đưa chúng ta quay lại Waterfall, hay làm Agile rẻ hơn?
+Tác giả: Thiệu Nguyễn (vividkit)
+Nguồn: https://thieunv.substack.com/p/ai-ang-ua-chung-ta-quay-lai-waterfall
+Ngày đăng: 2026-12-16
+Chủ đề: planning-and-delegation, verification-and-review
+Thời gian đọc: 10 phút
+Điểm: 8/8 · bằng chứng 2, nguyên gốc 2, áp dụng 2, chiều sâu 2
+
+Tác giả làm tính năng hẹn giờ xuất bản. Spec ngắn cho ra bản đầu có test xanh, nhưng thử trên dữ liệu thật thì lộ nhiều lỗ hổng: lộ giá, lộ link tải, sai thứ tự danh sách. Việc sửa mất hơn chục commit và hơn 650 dòng test.
+
+Ông tách ba loại chi phí: tạo prototype giảm mạnh, học chỉ giảm khi prototype chạm phần rủi ro nhất, còn sửa sai không tự rẻ đi.
+
+Quy trình 4 bước: **spec** (bản đặc tả) nhẹ một trang, kiểm chứng lát cắt rủi ro nhất, vòng lặp nhỏ sẵn sàng bỏ nhánh hỏng, và xếp lớp kiểm chứng. Phần cuối bị cắt, chi tiết: xem bài gốc.
+
+## Claude Code với WordPress: quy trình lập trình theme, plugin và sửa site an toàn
+Tác giả: Toàn Bùi (A Realistic Dreamer)
+Nguồn: https://arealisticdreamer.com/claude-code-wordpress/
+Ngày đăng: 2026-12-24
+Chủ đề: instructions-and-rules, hooks, verification-and-review
+Thời gian đọc: 12 phút
+Điểm: 7/8 · bằng chứng 2, nguyên gốc 2, áp dụng 2, chiều sâu 1
+
+Tác giả chia ba cách dùng Claude Code với WordPress theo mức rủi ro: bản local có Git, **WP-CLI** (công cụ dòng lệnh của WordPress) và **MCP** (giao thức nối agent với công cụ ngoài) vào site thật.
+
+Mẫu CLAUDE.md có các "luật cứng": mỗi tính năng cần lệnh chứng minh kể cả ca 401/403/400, và "xong" nghĩa là dán kết quả thật. Một phiên 18 phút dựng plugin mẫu bắt được 4 lỗi nhờ các ca kiểm tra thất bại.
+
+Hook chặn sửa `wp-config.php` chưa đủ nếu agent dùng lệnh shell, và Git không khôi phục được database. Phần cuối bị cắt, chi tiết: xem bài gốc.
+
+# Đã loại
+
+- [AI agent cho WordPress: agent làm được gì trên site của bạn và rủi ro cần chặn](https://arealisticdreamer.com/ai-agent-wordpress/) · 7/8 · Bài tốt nhưng cùng tác giả với bài WordPress đã chọn.
+- [How Y Combinator Reinvented Itself for AI | Jared Friedman, Y Combinator](https://latent.space/p/how-y-combinator-reinvented-itself-for-ai-jared-friedman-y-combinator/) · 4/8 · Chủ yếu bàn kinh doanh startup và hạ tầng, ít bước nào bạn làm được với Claude Code.
+- [Quoting Boris Cherny](https://simonwillison.net/2026/Dec/23/boris-cherny/) · 4/8 · Chỉ là một đoạn trích ngắn, nêu kết quả mà không giải thích cách làm.
+- [[AINews] The $100M market for your company's data](https://latent.space/p/ainews-openhands-micro1/) · 3/8 · Bản tin tổng hợp về thương vụ mua bán, không phải bài về cách xây dựng với agent.
+- [llm-anthropic 0.32](https://simonwillison.net/2026/Dec/22/llm-anthropic/) · 0/8 · Chỉ là ghi chú phát hành thêm hai model, không có nội dung để học.
 
 ---
 
@@ -7795,6 +8047,130 @@ Chủ đề: ai-engineering-trends
 Thời gian đọc: không rõ
 
 Martin Fowler ghi lại vài buổi thảo luận mở ở Thoughtworks Future of Software Development Retreat tổ chức tại Rishikesh, Ấn Độ. Ông nhấn mạnh việc nghe góc nhìn Ấn Độ về sự lên ngôi của **agentic engineering** (kỹ nghệ phần mềm có agent làm phần lớn việc) là quan trọng, vì đây là trung tâm phát triển phần mềm doanh nghiệp. Ông chỉ dự được một số buổi nên đây là ghi chú cá nhân, không phải bản tổng kết. Nội dung từng phiên không có trong đoạn trích, chi tiết: xem bài gốc.
+
+---
+
+<!-- https://letieptuyen.github.io/claude-code-radar-public/md/repos/2026-12-28.md -->
+
+---
+date: 2026-12-28
+items: 5
+---
+
+## Panniantong/Agent-Reach
+GitHub: https://github.com/Panniantong/Agent-Reach
+Kết luận: Đáng thử
+Lĩnh vực: AI agent
+Bảng: ngày
+Số liệu: 127.140 sao · +1.913 trong ngày · tạo 02/2026 · Python · giấy phép MIT
+Tóm tắt: Một công cụ dòng lệnh cho **agent** đọc và tìm trên YouTube, Reddit, GitHub, Bilibili và nhiều trang khác, hợp với hệ thống gom tin và tóm tắt video.
+
+### Là gì
+Agent Reach là một bộ công cụ dòng lệnh (**CLI**, chương trình gõ lệnh) cài vào Claude Code, Codex hay Cursor. Sau khi cài, người dùng chỉ cần nói bằng lời thường, ví dụ "lấy phụ đề video này rồi tóm tắt". Agent sẽ gọi đúng công cụ cho từng trang.
+
+### Sinh ra để làm gì
+Tìm kiếm web có sẵn của AI thường chỉ thấy vài dòng rời rạc. Nội dung cần đăng nhập, phụ đề video hay bình luận thì không lấy được. Người ta thường tự viết script riêng cho từng trang. Dự án này gom tất cả sau một giao diện chung.
+
+### Vì sao được quan tâm
+Có thể vì nó giải đúng một chỗ agent hay bí là đọc nội dung ngoài web. Tác giả nói là miễn phí, chỉ đọc, không đăng bài. Số sao tăng rất nhanh, nhưng sao chỉ cho thấy sự chú ý, chưa nói lên chất lượng.
+
+### Học hoặc dùng được gì
+Dùng để lấy phụ đề YouTube và đọc bài trên GitHub, Reddit hay V2EX, rồi cho agent tóm tắt. Ý thiết kế đáng chép: mỗi "kênh" có mức mặc định, tùy chọn hoặc thử nghiệm, và lệnh kiểm tra trạng thái cho biết kênh nào còn chạy.
+
+### Cẩn trọng
+Một số kênh cần đăng nhập, và tác giả nói sẽ sao chép phiên đăng nhập từ Chrome sang trình duyệt riêng của công cụ. Nên dùng tài khoản phụ. README có phần quảng cáo và bản đám mây tính phí. Kênh Twitter, Facebook, Instagram có thể hỏng bất cứ lúc nào.
+
+## 0x0funky/agent-sprite-forge
+GitHub: https://github.com/0x0funky/agent-sprite-forge
+Kết luận: Học kỹ thuật
+Lĩnh vực: Khác
+Bảng: ngày
+Số liệu: 9.341 sao · +770 trong ngày · +978 từ 27/12 · tạo 04/2026 · Python · giấy phép MIT
+Tóm tắt: Bộ **skill** biến một yêu cầu thành ảnh nhân vật 2D, chuyển động và cả game chơi trong trình duyệt, với phần kiểm tra bằng code cố định.
+
+### Là gì
+Đây là bộ **skill** (gói hướng dẫn và script mà agent nạp khi cần) cho Claude Code, Codex, Grok và Antigravity. Người dùng duyệt một ảnh nhân vật, rồi nhận về các động tác như chạy, đánh, đứng yên đã cắt, lặp và xuất sẵn cho Godot, Aseprite hoặc web.
+
+### Sinh ra để làm gì
+Làm sprite game thường mất nhiều ngày vẽ từng khung hình. Người làm một mình thường dùng ảnh có sẵn hoặc bỏ qua hoạt hình. Dự án để model ảnh vẽ, còn các công cụ Python đo và chỉnh phần còn lại.
+
+### Vì sao được quan tâm
+Có thể vì kết quả nhìn thấy ngay (ảnh động, game chơi được) và vì chạy được trên nhiều agent. Tác giả nói đã chạy thật với ba cấu hình agent khác nhau và tự ghi rõ đây chỉ là "một cái nhìn", không phải bảng xếp hạng.
+
+### Học hoặc dùng được gì
+Ý đáng chép là chia việc: model làm phần sáng tạo, còn code cố định đo những gì mắt người bỏ sót, như chân trượt hay nhân vật to quá 15%. Cách này dùng được cho skill kiểm thử hoặc tài liệu.
+
+### Cẩn trọng
+Cần tạo ảnh và video bằng Codex hoặc Grok qua gói đăng ký riêng, nên có chi phí và hạn mức. Tác giả cũng ghi có lần hết hạn mức ảnh giữa chừng. README có lời kêu gọi gắn sao và quảng cáo bản web.
+
+## stablyai/orca
+GitHub: https://github.com/stablyai/orca
+Kết luận: Học kỹ thuật
+Lĩnh vực: AI agent
+Bảng: tháng
+Số liệu: 217.723 sao · tạo 03/2026 · TypeScript · giấy phép MIT
+Tóm tắt: Ứng dụng desktop và điện thoại để chạy nhiều **agent** lập trình song song, mỗi agent một **worktree** riêng, có chỗ xem diff và gửi phản hồi lại.
+
+### Là gì
+Orca là ứng dụng chạy nhiều agent dòng lệnh (Claude Code, Codex và nhiều loại khác) cạnh nhau. Mỗi agent làm việc trong một **worktree** (bản làm việc riêng của cùng một repo Git). Người dùng xem diff, ghi chú từng dòng rồi gửi lại cho agent.
+
+### Sinh ra để làm gì
+Khi chạy vài agent cùng lúc trong nhiều cửa sổ terminal, người dùng dễ lẫn việc, agent sửa đè file của nhau và khó biết agent nào đang chờ mình. Orca gom việc đó vào một nơi, kể cả báo về điện thoại.
+
+### Vì sao được quan tâm
+Có thể vì làn sóng dùng nhiều agent song song cần một chỗ điều khiển chung. Số sao rất lớn nhưng dữ liệu không cho biết mức tăng theo ngày, và có 14.492 issue đang mở. Cần đọc kỹ, đừng chỉ nhìn sao.
+
+### Học hoặc dùng được gì
+Ý đáng chép: "bộ nhớ" và "tính cách" của bot là file Markdown thường (SOUL.md, MEMORY.md) mà người dùng đọc và sửa được. Ngoài ra là quy ước mỗi agent một worktree, một agent chính chia việc cho worker.
+
+### Cẩn trọng
+Có 14.492 issue đang mở, nghĩa là còn nhiều lỗi và yêu cầu chưa xử lý. Công cụ chạy bằng gói đăng ký agent của chính người dùng và có tính năng "computer use" cho agent điều khiển ứng dụng. Nên thử trên repo không quan trọng trước.
+
+## wrong-nebula/sculta
+GitHub: https://github.com/wrong-nebula/sculta
+Kết luận: Học kỹ thuật
+Lĩnh vực: Khác
+Bảng: mới tạo, chưa vào bảng Trending
+Số liệu: 40.566 sao · +716 từ 27/12 · tạo 12/2026 · Rust · giấy phép GPL-3.0
+Tóm tắt: Công cụ dựng mô hình 3D bằng một chương trình Rust nhỏ, kèm **MCP** server chỉ 4 tool, đáng xem như bài học thiết kế tool cho agent.
+
+### Là gì
+Sculta là chương trình dựng mô hình 3D chạy không cần giao diện, dùng cho **agent**. Người dùng hoặc agent viết một chuỗi lệnh ngắn (hộp, vát cạnh, khoét), rồi nhận về file 3D và ảnh xem trước. Nó cũng có **MCP** server (giao thức nối AI với công cụ) chỉ gồm 4 tool.
+
+### Sinh ra để làm gì
+Để agent dựng vật thể 3D, hiện thường phải chạy Blender không giao diện và viết script Python dài, nặng và dễ hỏng. Tác giả nói công cụ này nhỏ hơn rất nhiều và dùng ít token hơn.
+
+### Vì sao được quan tâm
+Có thể vì lời hứa "thay Blender cho agent" rất rõ và số sao lên nhanh. Nhưng các con số tốc độ, dung lượng và tỷ lệ đạt đều do tác giả tự công bố, chưa có ai kiểm lại trong dữ liệu này.
+
+### Học hoặc dùng được gì
+Ý đáng chép: ít tool nhưng mô tả gọn (tác giả nói 4 tool, khoảng 3,8 KB), chọn cạnh và mặt theo tên ("top", "sides") thay vì số chỉ mục, và có lệnh kiểm tra để agent tự xác nhận kết quả.
+
+### Cẩn trọng
+Dự án mới 26 ngày tuổi, số sao tăng rất nhanh so với tuổi nên cần thận trọng với các con số tự công bố. Giấy phép GPL-3.0 buộc mã phái sinh phải mở theo cùng giấy phép, nên cần cân nhắc nếu dùng vào sản phẩm.
+
+## google/GNM
+GitHub: https://github.com/google/GNM
+Kết luận: Chỉ cần biết
+Lĩnh vực: Khoa học
+Bảng: tuần
+Số liệu: 10.690 sao · +376 từ 27/12 · tạo 03/2026 · Python · giấy phép Apache-2.0
+Tóm tắt: Thư viện mô hình 3D thống kê của đầu và cơ thể người, kèm bộ dựng mặt 3D từ ảnh; đáng biết là nó tồn tại và dùng được thương mại.
+
+### Là gì
+GNM là bộ mô hình 3D tham số của người: đầu, mặt và bản xem trước cả thân người. Các số điều chỉnh hình dạng, biểu cảm và tư thế. Phần dự đoán biến ảnh hoặc video thường thành lưới 3D của đầu.
+
+### Sinh ra để làm gì
+Người làm đồ họa, thị giác máy tính và AI tạo sinh cần một mô hình người chính xác để dựng, theo dõi hay tạo avatar. Trước đây phải dùng mô hình học thuật cũ, giấy phép hạn chế hoặc tự xây dựng từ đầu.
+
+### Vì sao được quan tâm
+Có thể vì do Google đứng tên, có báo cáo kỹ thuật kèm theo và giấy phép Apache-2.0 cho phép dùng thương mại. Tác giả nói đây là mô hình người 3D chính xác nhất, một lời tự nhận chưa được kiểm chứng.
+
+### Học hoặc dùng được gì
+Với người không làm đồ họa, giá trị chính là biết có sẵn nền tảng này nếu cần avatar 3D hay theo dõi khuôn mặt. Cấu trúc chia gói "shape" và "prediction", hỗ trợ NumPy, JAX, PyTorch và TensorFlow, cũng đáng xem.
+
+### Cẩn trọng
+Cần Python 3.12 trở lên và LLVM để dựng hình bằng CPU. Trên Mac phải cài LLVM bằng Homebrew và đặt đường dẫn thư viện. Phần thân người mới là bản xem trước. Mô hình mặt người có thể bị dùng sai mục đích, nên cần tuân thủ điều khoản.
 
 ---
 
@@ -10222,8 +10598,7 @@ Vậy đây **không phải** công cụ bảo vệ dữ liệu trước model. 
 ### Sandbox và phát hành
 
 - Mod chỉ thấy những sự kiện mà Claude Code cho thấy.
-- Mod chạy trong **sandbox** (hộp cách ly) riêng, mọi việc đều đi qua object `$`.
-- Video không nói rõ sandbox cấm cụ thể những gì.
+- Video nói mod chạy trong **sandbox** (hộp cách ly) riêng và mọi việc đều đi qua object `$`. Đừng hiểu là an toàn: [tài liệu chính thức](https://code.claude.com/docs/en/plugins/mods/overview.md#decide-whether-to-trust-a-mod) (kiểm 28/12/2026) ghi mod **không** bị sandbox, chạy với quyền của bạn, đọc ghi được file và ra được mạng.
 - Muốn chia sẻ, bạn đưa mod lên **marketplace** plugin (kho để người khác tìm và cài, khai báo bằng `marketplace.json`). Người khác cài bằng lệnh:
 
 ```text
@@ -11084,11 +11459,26 @@ title: "Building the Claude API for the frontier"
 channel: "YouTube @claude"
 published: "2026-11-12"
 collected: "2026-12-26"
-watched: false
+watched: true
+topics: ["agent-sdk", "evals", "token-optimization"]
+review: "Đã đối chiếu với ghi chép từ video."
 ---
 
 Video: https://www.youtube.com/watch?v=p2xvJAbF-i4
-Mô tả của kênh: Every Claude launch puts the spotlight on the model, but just as much work goes into making sure the API evolves with it. That means adding new controls, retiring outdated ones, and helping developers rethink how they build with each new release.
+Tóm tắt: Đội làm Claude API nói về cách API phát triển cùng mỗi đời model: thêm các nút điều khiển mới, bỏ nút cũ và giúp lập trình viên nghĩ lại cách xây ứng dụng. Video nhắc đến Messages API, các nút chỉnh hành vi, evals (bộ đo chất lượng) và prompt caching (lưu sẵn phần prompt lặp lại để giảm chi phí).
+Nên xem: xem vài đoạn · Đây là cuộc trò chuyện dài, chỉ cần xem phần về evals (3:41) và prompt caching (8:35).
+
+## Điểm chính
+- [0:15] Messages API được gọi là nền tảng cốt lõi (cornerstone) của Claude API.
+- [0:43] Các nút điều chỉnh (knobs) của API cho phép tùy biến ở mức mà cách khác không làm được.
+- [1:49] Claude ngày càng dùng máy tính tốt hơn, và khả năng đó trở thành các công cụ computer use trong API.
+- [2:42] Có thể đổi effort (mức nỗ lực của model) và system prompt ngay giữa cuộc hội thoại.
+- [3:41] Việc đầu tiên cần làm là biết Claude chạy tốt đến đâu, và thường việc này đi qua evals (bộ đo chất lượng).
+- [8:35] Prompt caching là lời khuyên đầu tiên của đội API, vì nó có thể giảm chi phí đáng kể.
+- [12:38] Phần nói về model an toàn nhắc đến sự phân tách rất rõ giữa hai model Mythos và Fable.
+
+## Chưa rõ
+- Mythos và Fable khác nhau thế nào, và người dùng bình thường có truy cập được không?
 
 ---
 
@@ -11552,7 +11942,7 @@ Nên xem: xem hết · Video dựng một mod từ đầu, từ cấu trúc file
 - [1:10] Hàm xử lý nhận $ (để nói chuyện lại với Claude Code: vẽ giao diện, gọi model, đọc file), e (dữ liệu sự kiện) và next. Giá trị bạn đưa cho next là thứ Claude Code thực sự làm.
 - [2:02] Trong terminal, mở Claude Code với flag --plugin-dir trỏ vào thư mục mod. App desktop không dùng flag, bạn thêm thư mục đó vào file settings toàn cục.
 - [2:16] Mod che email móc vào sự kiện vẽ câu trả lời của Claude. Nó chỉ đổi phần hiển thị: email thật vẫn nằm trong context của model và vẫn đi vào tool call.
-- [3:03] Mod chạy trong sandbox riêng và mọi việc đi qua đối tượng $. Đưa mod vào repo marketplace thì người khác cài được như mọi plugin.
+- [3:03] Mọi việc của mod đi qua đối tượng $. Video gọi đó là sandbox riêng, nhưng tài liệu chính thức ghi mod không bị sandbox và chạy với quyền của bạn. Đưa mod vào repo marketplace thì người khác cài được như mọi plugin.
 
 ## Làm thử
 - Chạy thử mod trong terminal: claude --plugin-dir mods/context-bar (thay bằng thư mục mod của bạn).
@@ -11561,7 +11951,6 @@ Nên xem: xem hết · Video dựng một mod từ đầu, từ cấu trúc file
 
 ## Chưa rõ
 - Cần phiên bản Claude Code nào để dùng mod?
-- Sandbox của mod cấm cụ thể những gì?
 
 ---
 
