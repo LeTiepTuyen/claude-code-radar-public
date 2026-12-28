@@ -8,6 +8,20 @@ Ghi chú tiếng Việt về Claude Code và agentic AI, có link nguồn cho t�
 - **Toàn bộ trong một file:** https://letieptuyen.github.io/claude-code-radar-public/llms-full.txt
 - **Dữ liệu để lọc theo loại, ngày, chủ đề:** https://letieptuyen.github.io/claude-code-radar-public/index.json
 
+## Trông như thế nào
+
+Ảnh chụp trang web ngày 28/12/2026. Bấm vào ảnh lớn để mở trang.
+
+[![Trang Học tập: danh sách bài học về Claude Code, có bộ lọc theo chủ đề và module](images/hoc-tap.jpg)](https://letieptuyen.github.io/claude-code-radar-public/)
+
+| Một bài học | Tin tức |
+|---|---|
+| ![Bài học Vòng lặp agent từ bên trong, mở đầu bằng phần tóm tắt và có mục lục](images/bai-hoc.jpg) | ![Trang Tin tức: tin về Claude, ChatGPT và Gemini, mỗi tin có link bài gốc](images/tin-tuc.jpg) |
+
+| Trends | Repos |
+|---|---|
+| ![Trang Trends: xu hướng agentic AI xếp theo bốn giai đoạn](images/trends.jpg) | ![Trang Repos: thẻ repo đang được chú ý trên GitHub, kèm kết luận](images/repos.jpg) |
+
 ## Cài vào Claude Code
 
 Mở Terminal và chạy lần lượt:
